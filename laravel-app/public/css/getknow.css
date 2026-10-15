@@ -1,0 +1,399 @@
+/* ==========================================================
+   SkinMatch - Get To Know
+========================================================== */
+
+/*==========================================================
+    PAGE
+==========================================================*/
+
+.getknow-page{
+    min-height:100vh;
+    padding:30px 8% 70px;
+}
+
+.getknow-container{
+    width:min(1200px,100%);
+    margin:auto;
+}
+
+/*==========================================================
+    INFO IMAGE
+==========================================================*/
+
+.info-image{
+    width:100%;
+    height:115px;
+    object-fit:cover;
+    border-radius:14px;
+    margin-bottom:14px;
+    background:#FFF5EB;
+    transition:var(--transition);
+}
+
+
+/*==========================================================
+    HERO
+==========================================================*/
+
+.getknow-hero{
+    text-align:center;
+    margin-bottom:60px;
+}
+
+.getknow-tag{
+    display:inline-block;
+    padding:8px 18px;
+    border-radius:999px;
+    background:var(--primary-light);
+    color:var(--primary-dark);
+    font-size:.9rem;
+    font-weight:600;
+    margin-bottom:18px;
+}
+
+.getknow-hero h1{
+    font-size:3rem;
+    line-height:1.2;
+    margin-bottom:18px;
+}
+
+.getknow-hero p{
+    max-width:700px;
+    margin:auto;
+    color:var(--text-light);
+    font-size:1.05rem;
+}
+
+/*==========================================================
+    SECTION
+==========================================================*/
+
+.info-section{
+    margin-bottom:80px;
+}
+
+.section-title{
+    text-align:center;
+    font-size:2rem;
+    margin-bottom:12px;
+}
+
+.section-description{
+    text-align:center;
+    color:var(--text-light);
+    max-width:700px;
+    margin:0 auto 45px;
+}
+
+/*==========================================================
+    GRID
+==========================================================*/
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:28px;
+}
+
+/*==========================================================
+    CARD
+==========================================================*/
+
+.info-card{
+    background:#fff;
+    padding:30px;
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    transition:var(--transition);
+    position:relative;
+    overflow:hidden;
+}
+
+.info-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(
+        180deg,
+        rgba(255,255,255,.25),
+        transparent
+    );
+    pointer-events:none;
+}
+
+.info-card:hover{
+    transform:translateY(-8px);
+    box-shadow:var(--shadow-hover);
+}
+
+.info-icon{
+    width:72px;
+    height:72px;
+    margin-bottom:20px;
+    border-radius:20px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(
+        135deg,
+        var(--primary-light),
+        #FFF6EE
+    );
+    font-size:2rem;
+    transition:var(--transition);
+}
+
+.info-card:hover .info-icon{
+    transform:rotate(-8deg) scale(1.08);
+}
+
+.info-card h3{
+    margin-bottom:12px;
+    font-size:1.25rem;
+    color:var(--text);
+}
+
+.info-card p{
+    color:var(--text-light);
+    line-height:1.8;
+    font-size:.95rem;
+    text-align:justify;
+}
+
+/*==========================================================
+    TIPS
+==========================================================*/
+
+.tip-box{
+    background:#fff;
+    border-radius:28px;
+    padding:40px;
+    box-shadow:var(--shadow);
+}
+
+.tip-box h2{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.tip-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.tip-item{
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+    padding:20px;
+    border-radius:18px;
+    background:#FFF8F2;
+    transition:var(--transition);
+}
+
+.tip-item:hover{
+    transform:translateY(-5px);
+    box-shadow:var(--shadow);
+}
+
+.tip-number{
+    width:42px;
+    height:42px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--primary);
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:700;
+}
+
+.tip-content h4{
+    margin-bottom:8px;
+    color:var(--text);
+}
+
+.tip-content p{
+    color:var(--text-light);
+    line-height:1.7;
+}
+
+/*==========================================================
+    ANIMATION
+==========================================================*/
+
+.info-card{
+    opacity:0;
+    transform:translateY(30px);
+    animation:fadeUp .8s ease forwards;
+}
+
+.info-card:nth-child(2){
+    animation-delay:.15s;
+}
+
+.info-card:nth-child(3){
+    animation-delay:.3s;
+}
+
+.info-card:nth-child(4){
+    animation-delay:.45s;
+}
+
+.info-card:nth-child(5){
+    animation-delay:.6s;
+}
+
+.info-card:nth-child(6){
+    animation-delay:.75s;
+}
+
+@keyframes fadeUp{
+
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+}
+
+/*==========================================================
+    RESPONSIVE
+==========================================================*/
+
+@media(max-width:992px){
+
+    .getknow-page{
+        padding:30px 6% 70px;
+    }
+
+    .getknow-hero h1{
+        font-size:2.5rem;
+    }
+
+    .tip-box{
+        padding:32px;
+    }
+
+}
+
+@media(max-width:768px){
+
+    .getknow-page{
+        padding:25px 5% 60px;
+    }
+
+    .getknow-hero{
+        margin-bottom:45px;
+    }
+
+    .getknow-hero h1{
+        font-size:2rem;
+    }
+
+    .section-title{
+        font-size:1.7rem;
+    }
+
+    .info-card{
+        padding:24px;
+    }
+
+    .tip-box{
+        padding:26px;
+    }
+
+}
+
+@media(max-width:480px){
+
+    .getknow-hero h1{
+        font-size:1.75rem;
+    }
+
+    .info-icon{
+        width:60px;
+        height:60px;
+        font-size:1.7rem;
+    }
+
+    .tip-item{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+}
+
+/*==========================================================
+    GET MY RECOMMENDATION BUTTON
+==========================================================*/
+
+.recommendation-action{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-top:40px;
+    padding-top:10px;
+}
+
+.btn-get-recommendation{
+    display:inline-flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    padding:15px 34px;
+    background-color:#B47A4B;
+    color:#FFFFFF;
+    border:1px solid #B47A4B;
+    border-radius:12px;
+    text-decoration:none;
+    font-family:'Poppins',sans-serif;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.3px;
+    box-shadow:0 4px 12px rgba(148,97,58,.15);
+    transition:all .3s ease;
+}
+
+.btn-get-recommendation:hover{
+    background-color:#94613A;
+    border-color:#94613A;
+    color:#FFFFFF;
+    box-shadow:0 6px 16px rgba(148,97,58,.25);
+    transform:translateY(-3px);
+}
+
+.btn-get-recommendation:focus-visible{
+    outline:2px solid #94613A;
+    outline-offset:4px;
+}
+
+.btn-get-recommendation .arrow{
+    display:inline-block;
+    transition:transform .3s ease;
+}
+
+.btn-get-recommendation:hover .arrow{
+    transform:translateX(4px);
+}
+
+@media(max-width:480px){
+
+    .recommendation-action{
+        margin-top:30px;
+    }
+
+    .btn-get-recommendation{
+        width:100%;
+        padding:14px 20px;
+        font-size:14px;
+    }
+
+}

@@ -1,0 +1,440 @@
+/* ==========================================================
+   SkinMatch — Global Styles
+   Author : Maria Rosa Wahyuning Utami
+========================================================== */
+
+/*==========================================================
+    GOOGLE FONT
+==========================================================*/
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+/*==========================================================
+    RESET
+==========================================================*/
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+*::before,
+*::after{
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+    font-size:16px;
+}
+
+body{
+    overflow-x:hidden;
+    font-family:'Poppins',sans-serif;
+    background:var(--cream);
+    color:var(--text);
+    line-height:1.7;
+    min-height:100vh;
+    position:relative;
+    font-size:1rem;
+}
+
+img{
+    max-width:100%;
+    display:block;
+}
+
+a{
+    text-decoration:none;
+}
+
+ul{
+    list-style:none;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+}
+
+input,
+select{
+    font-family:inherit;
+}
+
+/*==========================================================
+    ROOT VARIABLES
+==========================================================*/
+:root{
+    /* Primary */
+    --primary:#C79B73;
+    --primary-dark:#A9784C;
+    --primary-light:#EAD7C5;
+
+    /* Cream */
+    --cream:#F8F3EC;
+    --cream2:#FFF9F2;
+    --cream3:#F5ECE1;
+
+    /* White */
+    --white:#ffffff;
+
+    /* Text */
+    --text:#3E352F;
+    --text-light:#6E625A;
+
+    /* Shadow */
+    --shadow: 0 8px 28px rgba(0,0,0,.06);
+    --shadow-hover: 0 14px 38px rgba(0,0,0,.10);
+
+    /* Border Radius */
+    --radius:20px;
+    --transition:.3s ease;
+
+    /* Navbar height */
+    --navbar-h:70px;
+}
+
+/*==========================================================
+    BACKGROUND ACCENTS
+==========================================================*/
+body::before{
+    content:"";
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:#F2DFC8;
+    border-radius:50%;
+    top:-180px;
+    right:-180px;
+    filter:blur(130px);
+    opacity:.45;
+    z-index:-5;
+    pointer-events:none;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:#F5EAD8;
+    border-radius:50%;
+    bottom:-150px;
+    left:-150px;
+    filter:blur(130px);
+    opacity:.55;
+    z-index:-5;
+    pointer-events:none;
+}
+
+/*==========================================================
+    MAIN CONTAINER
+==========================================================*/
+main{
+    padding-top:var(--navbar-h);
+    width:100%;
+    overflow:hidden;
+}
+
+/*==========================================================
+    GLOBAL TYPOGRAPHY
+==========================================================*/
+h1{
+    font-size:clamp(2rem, 5vw, 3.2rem);
+    font-weight:700;
+    line-height:1.15;
+}
+
+h2{
+    font-size:clamp(1.5rem, 3vw, 2.2rem);
+    font-weight:700;
+}
+
+h3{
+    font-size:clamp(1rem, 2vw, 1.3rem);
+    font-weight:600;
+}
+
+/*==========================================================
+    GLOBAL BUTTONS
+==========================================================*/
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:13px 30px;
+    border-radius:999px;
+    background:var(--primary);
+    color:white;
+    font-weight:600;
+    font-size:.95rem;
+    transition:var(--transition);
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+}
+
+.btn:hover{
+    transform:translateY(-3px);
+    background:var(--primary-dark);
+    box-shadow:var(--shadow-hover);
+    color:white;
+}
+
+/*==========================================================
+    GLASS CARD
+==========================================================*/
+.glass{
+    background:rgba(255,255,255,.55);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.6);
+    border-radius:var(--radius);
+}
+
+/*==========================================================
+    SCROLLBAR
+==========================================================*/
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-track{
+    background:var(--cream);
+}
+
+::-webkit-scrollbar-thumb{
+    background:var(--primary);
+    border-radius:999px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+    background:var(--primary-dark);
+}
+
+/*==========================================================
+    TEXT SELECTION
+==========================================================*/
+::selection{
+    background:var(--primary);
+    color:white;
+}
+
+/*==========================================================
+    NAVBAR
+==========================================================*/
+header{
+    position:fixed;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    top:0;
+    left:0;
+    width:100%;
+    z-index:1000;
+    border-bottom:1px solid rgba(199,155,115,.12);
+    transition:var(--transition);
+}
+
+header.scrolled{
+    background:rgba(255,255,255,.98);
+    box-shadow:0 4px 20px rgba(0,0,0,.06);
+}
+
+.navbar{
+    max-width:1200px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 30px;
+    height:var(--navbar-h);
+}
+
+.logo{
+    font-size:1.35rem;
+    font-weight:700;
+    color:var(--primary-dark);
+    letter-spacing:-.3px;
+    flex-shrink:0;
+}
+
+.logo:hover{
+    color:var(--primary);
+}
+
+.navbar ul{
+    display:flex;
+    gap:28px;
+    align-items:center;
+}
+
+.navbar ul li a{
+    color:var(--text);
+    font-weight:500;
+    font-size:.93rem;
+    position:relative;
+    transition:.3s;
+    padding:4px 0;
+}
+
+.navbar ul li a:hover{
+    color:var(--primary);
+}
+
+.navbar ul li a::after{
+    content:"";
+    position:absolute;
+    bottom:-4px;
+    left:0;
+    width:0;
+    height:2px;
+    background:var(--primary);
+    transition:.3s;
+}
+
+.navbar ul li a:hover::after{
+    width:100%;
+}
+
+/* Hamburger */
+.nav-toggle{
+    display:none;
+    flex-direction:column;
+    gap:5px;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:6px;
+}
+
+.nav-toggle span{
+    display:block;
+    width:24px;
+    height:2px;
+    background:var(--text);
+    border-radius:2px;
+    transition:var(--transition);
+}
+
+.nav-toggle.open span:nth-child(1){
+    transform:translateY(7px) rotate(45deg);
+}
+.nav-toggle.open span:nth-child(2){
+    opacity:0;
+}
+.nav-toggle.open span:nth-child(3){
+    transform:translateY(-7px) rotate(-45deg);
+}
+
+/*==========================================================
+    FOOTER
+==========================================================*/
+footer{
+    margin-top:70px;
+    padding:34px 20px;
+    text-align:center;
+    color:#7b726b;
+    font-size:.875rem;
+    border-top:1px solid rgba(199,155,115,.12);
+}
+
+/*==========================================================
+    FADE ANIMATION
+==========================================================*/
+.fade{
+    opacity:0;
+    transform:translateY(30px);
+    transition:.8s ease;
+}
+
+.fade.show{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/*==========================================================
+    RIPPLE EFFECT
+==========================================================*/
+.btn{
+    position:relative;
+    overflow:hidden;
+}
+
+.ripple{
+    position:absolute;
+    border-radius:50%;
+    transform:scale(0);
+    animation:ripple .6s linear;
+    background:rgba(255,255,255,.5);
+}
+
+@keyframes ripple{
+    to{
+        transform:scale(4);
+        opacity:0;
+    }
+}
+
+/*==========================================================
+    RESPONSIVE NAVBAR (max 768px)
+==========================================================*/
+@media(max-width:768px){
+    :root{ --navbar-h:60px; }
+
+    .nav-toggle{
+        display:flex;
+    }
+
+    .navbar ul{
+        position:fixed;
+        top:var(--navbar-h);
+        right:-100%;
+        width:220px;
+        height:calc(100vh - var(--navbar-h));
+        background:rgba(255,255,255,.98);
+        backdrop-filter:blur(14px);
+        flex-direction:column;
+        align-items:flex-start;
+        padding:24px 28px;
+        gap:20px;
+        transition:.35s;
+        box-shadow:-4px 0 20px rgba(0,0,0,.08);
+    }
+
+    .navbar ul.open{
+        right:0;
+    }
+
+    .navbar{
+        padding:0 20px;
+    }
+}
+
+/* FOOTER */
+.site-footer {
+    text-align: center;
+    padding: 30px 20px;
+    background: #FFF8F2;
+    border-top: 1px solid #EEDFD1;
+}
+
+.footer-brand {
+    color: #94613A;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.footer-tagline {
+    color: #765E4C;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.footer-copyright {
+    color: #8B8178;
+    font-size: 12px;
+    margin: 0;
+}

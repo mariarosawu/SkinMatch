@@ -1,0 +1,489 @@
+/* ==========================================================
+   SkinMatch — Recommendation Page
+========================================================== */
+
+/*==========================================================
+    PAGE CONTAINER
+==========================================================*/
+.recommendation-page{
+    min-height:calc(100vh - var(--navbar-h));
+    padding:40px 6% 80px;
+}
+
+.recommendation-container{
+    max-width:1100px;
+    margin:0 auto;
+}
+
+/*==========================================================
+    HERO / HEADER
+==========================================================*/
+.recommendation-hero{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+.recommendation-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 18px;
+    background:var(--primary-light);
+    color:var(--primary-dark);
+    border-radius:999px;
+    font-size:.82rem;
+    font-weight:600;
+    margin-bottom:14px;
+    letter-spacing:.3px;
+}
+
+.recommendation-hero h1{
+    font-size:clamp(1.9rem, 4vw, 2.8rem);
+    margin-bottom:12px;
+    font-weight:700;
+    color:var(--text);
+}
+
+.recommendation-hero > p{
+    color:var(--text-light);
+    max-width:580px;
+    margin:0 auto 18px;
+    font-size:.95rem;
+    line-height:1.65;
+}
+
+.learn-banner{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:#fff;
+    padding:8px 20px;
+    border-radius:999px;
+    box-shadow:var(--shadow);
+    font-size:.85rem;
+    color:var(--text-light);
+    border:1px solid rgba(199,155,115,.15);
+}
+
+.learn-link{
+    color:var(--primary-dark);
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    transition:var(--transition);
+}
+
+.learn-link:hover{
+    color:var(--primary);
+    transform:translateX(3px);
+}
+
+/*==========================================================
+    ALERT
+==========================================================*/
+.custom-alert{
+    border-radius:14px;
+    padding:14px 20px;
+    margin-bottom:30px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:.9rem;
+}
+
+/*==========================================================
+    STEP CARDS (CONTAINER)
+==========================================================*/
+.recommendation-card{
+    background:#fff;
+    border-radius:22px;
+    padding:34px 30px;
+    margin-bottom:32px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(199,155,115,.10);
+    transition:var(--transition);
+}
+
+.step-header{
+    display:flex;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:26px;
+    padding-bottom:18px;
+    border-bottom:1px solid rgba(199,155,115,.12);
+}
+
+.step-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:4px 14px;
+    background:var(--primary);
+    color:#fff;
+    font-weight:700;
+    font-size:.78rem;
+    border-radius:999px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    flex-shrink:0;
+    margin-top:4px;
+}
+
+.step-header h2{
+    font-size:clamp(1.2rem, 2.5vw, 1.45rem);
+    margin-bottom:4px;
+    color:var(--text);
+}
+
+.step-desc{
+    font-size:.86rem;
+    color:var(--text-light);
+    margin:0;
+}
+
+/*==========================================================
+    OPTION GRIDS
+==========================================================*/
+.option-grid{
+    display:grid;
+    gap:16px;
+}
+
+/* Skin Type Grid: 6 items (3 cols on desktop) */
+.grid-skintype{
+    grid-template-columns:repeat(3, 1fr);
+}
+
+/* Skin Concerns Grid: 20 items (4 cols on desktop) */
+.grid-concerns{
+    grid-template-columns:repeat(4, 1fr);
+}
+
+/*==========================================================
+    OPTION CARD (RADIO / CHECKBOX ITEM)
+==========================================================*/
+.option-card{
+    position:relative;
+    background:#FAFAF8;
+    border:2px solid #EBE5DF;
+    border-radius:18px;
+    padding:20px 14px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .25s ease;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    user-select:none;
+    margin:0;
+}
+
+.option-card:hover{
+    border-color:var(--primary-light);
+    background:#fff;
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(199,155,115,.12);
+}
+
+/* Hidden native input */
+.option-card input{
+    position:absolute;
+    opacity:0;
+    width:0;
+    height:0;
+    pointer-events:none;
+}
+
+/*==========================================================
+    CHECK INDICATOR (Circle button)
+==========================================================*/
+.option-check{
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    border:2px solid #D0C6BD;
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all .2s ease;
+    z-index:10;
+    pointer-events:none;
+}
+
+.option-check i{
+    font-size:.65rem;
+    color:#fff;
+    opacity:0;
+    transform:scale(0);
+    transition:all .2s ease;
+}
+
+/* Checked state */
+.option-card:has(input:checked),
+.option-card.selected{
+    border-color:var(--primary);
+    background:#FFF8F2;
+    box-shadow:0 6px 18px rgba(199,155,115,.18);
+}
+
+.option-card:has(input:checked) .option-check,
+.option-card.selected .option-check{
+    background:var(--primary);
+    border-color:var(--primary);
+}
+
+.option-card:has(input:checked) .option-check i,
+.option-card.selected .option-check i{
+    opacity:1;
+    transform:scale(1);
+}
+
+/*==========================================================
+    IMAGE WRAPPER & IMAGE (Compact & Centered)
+==========================================================*/
+.image-wrapper{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-bottom:10px;
+    pointer-events:none;
+}
+
+/* Skin Type Image */
+.grid-skintype .option-image{
+    width:70px;
+    height:70px;
+    border-radius:16px;
+    object-fit:cover;
+    background:#FFF5EB;
+    border:2px solid rgba(199,155,115,.2);
+    transition:transform .25s ease;
+    display:block;
+}
+
+/* Concern Image */
+.grid-concerns .option-image{
+    width:56px;
+    height:56px;
+    border-radius:14px;
+    object-fit:cover;
+    background:#FFF5EB;
+    border:2px solid rgba(199,155,115,.2);
+    transition:transform .25s ease;
+    display:block;
+}
+
+.option-card:hover .option-image{
+    transform:scale(1.06);
+    border-color:var(--primary);
+}
+
+/*==========================================================
+    OPTION CONTENT & TEXT
+==========================================================*/
+.option-content{
+    width:100%;
+    pointer-events:none;
+}
+
+.option-title{
+    font-size:.92rem;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:4px;
+    line-height:1.3;
+    transition:color .2s ease;
+}
+
+.option-card:has(input:checked) .option-title,
+.option-card.selected .option-title{
+    color:var(--primary-dark);
+}
+
+.option-description{
+    font-size:.78rem;
+    color:var(--text-light);
+    line-height:1.45;
+}
+
+/*==========================================================
+    SUBMIT BUTTON ACTION
+==========================================================*/
+.form-action{
+    display:flex;
+    justify-content:center;
+    margin-top:20px;
+    margin-bottom:20px;
+}
+
+.btn-recommend{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:15px 44px;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color:#fff;
+    font-weight:600;
+    font-size:1rem;
+    box-shadow:0 8px 24px rgba(169,120,76,.28);
+    transition:all .25s ease;
+    cursor:pointer;
+}
+
+.btn-recommend:hover{
+    transform:translateY(-3px);
+    box-shadow:0 12px 30px rgba(169,120,76,.36);
+    color:#fff;
+}
+
+.btn-recommend:active{
+    transform:scale(.98);
+}
+
+/*==========================================================
+    RESPONSIVE BREAKPOINTS
+==========================================================*/
+@media(max-width:992px){
+    .recommendation-page{
+        padding:30px 4% 60px;
+    }
+
+    .recommendation-card{
+        padding:26px 20px;
+    }
+
+    .grid-skintype{
+        grid-template-columns:repeat(3, 1fr);
+        gap:12px;
+    }
+
+    .grid-concerns{
+        grid-template-columns:repeat(3, 1fr);
+        gap:12px;
+    }
+}
+
+@media(max-width:768px){
+    .recommendation-page{
+        padding:24px 4% 50px;
+    }
+
+    .recommendation-hero{
+        margin-bottom:28px;
+    }
+
+    .learn-banner{
+        flex-direction:column;
+        gap:4px;
+        padding:10px 16px;
+        border-radius:14px;
+    }
+
+    .recommendation-card{
+        padding:22px 14px;
+        border-radius:18px;
+        margin-bottom:24px;
+    }
+
+    .step-header{
+        gap:12px;
+        margin-bottom:18px;
+        padding-bottom:14px;
+    }
+
+    .grid-skintype{
+        grid-template-columns:repeat(2, 1fr);
+        gap:10px;
+    }
+
+    .grid-concerns{
+        grid-template-columns:repeat(2, 1fr);
+        gap:10px;
+    }
+
+    .option-card{
+        padding:16px 10px 12px;
+    }
+
+    .grid-skintype .option-image{
+        width:60px;
+        height:60px;
+    }
+
+    .grid-concerns .option-image{
+        width:50px;
+        height:50px;
+    }
+
+    .option-title{
+        font-size:.85rem;
+    }
+
+    .option-description{
+        font-size:.74rem;
+    }
+
+    .btn-recommend{
+        width:100%;
+        max-width:340px;
+        justify-content:center;
+    }
+}
+
+@media(max-width:480px){
+    .grid-skintype{
+        grid-template-columns:repeat(2, 1fr);
+        gap:8px;
+    }
+
+    .grid-concerns{
+        grid-template-columns:repeat(2, 1fr);
+        gap:8px;
+    }
+
+    .option-card{
+        padding:14px 8px 10px;
+        border-radius:14px;
+    }
+
+    .grid-skintype .option-image{
+        width:52px;
+        height:52px;
+        border-radius:12px;
+    }
+
+    .grid-concerns .option-image{
+        width:44px;
+        height:44px;
+        border-radius:10px;
+    }
+
+    .option-check{
+        top:8px;
+        right:8px;
+        width:18px;
+        height:18px;
+    }
+
+    .option-check i{
+        font-size:.55rem;
+    }
+
+    .option-title{
+        font-size:.8rem;
+    }
+
+    .option-description{
+        font-size:.7rem;
+        line-height:1.35;
+    }
+}
