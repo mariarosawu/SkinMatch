@@ -49,7 +49,6 @@ class SkincareSeeder extends Seeder
             'skin_type',
             'skin_concern',
             'active_ingredients',
-            'matched_ingredient_terms',
         ];
 
         foreach ($requiredColumns as $column) {
@@ -115,7 +114,6 @@ class SkincareSeeder extends Seeder
                         'skin_type',
                         'skin_concern',
                         'active_ingredients',
-                        'matched_ingredient_terms',
                         'updated_at',
                     ]
                 );
@@ -137,7 +135,6 @@ class SkincareSeeder extends Seeder
                     'skin_type',
                     'skin_concern',
                     'active_ingredients',
-                    'matched_ingredient_terms',
                     'updated_at',
                 ]
             );

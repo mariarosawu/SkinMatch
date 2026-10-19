@@ -1,3 +1,4 @@
+
 from preprocessing import DataPreprocessor
 from product_utils import format_product
 
@@ -17,28 +18,19 @@ class RecommendationEngine:
     # Initialization
     # ==========================================================
 
-    def __init__(self, file_path):
-
-        print("======================================")
+    def __init__(self):
         print("Loading SkinMatch Recommendation Engine")
-        print("======================================")
 
-        self.processor = DataPreprocessor(file_path)
-
-        # Reset index agar posisi produk konsisten
-        # dengan baris pada TF-IDF matrix.
+        self.processor = DataPreprocessor()
         self.df = self.processor.preprocess().reset_index(drop=True)
 
         print(f"Loaded {len(self.df)} skincare products")
 
         if "combined_features" not in self.df.columns:
             raise ValueError(
-                "Kolom 'combined_features' tidak ditemukan. "
-                "Pastikan preprocessing menggabungkan fitur "
-                "produk, skin type, skin concern, dan ingredients."
+                "The 'combined_features' column is missing."
             )
 
-        # Pastikan fitur produk tidak kosong.
         self.df["combined_features"] = (
             self.df["combined_features"]
             .fillna("")
@@ -56,14 +48,38 @@ class RecommendationEngine:
             norm="l2"
         )
 
-        print("Building TF-IDF Matrix...")
-
         self.tfidf_matrix = self.vectorizer.fit_transform(
             self.df["combined_features"]
         )
 
-        print("Recommendation Engine Ready")
-        print("======================================")
+        print("TF-IDF matrix built successfully.")
+
+    # ==========================================================
+    # Query Configuration Helpers
+    # ==========================================================
+
+    @staticmethod
+    def normalize_key(value):
+        """Normalize labels for configuration lookup."""
+
+        return (
+            str(value)
+            .strip()
+            .lower()
+            .replace("-", " ")
+        )
+
+    @classmethod
+    def get_config_values(cls, config, key):
+        """Retrieve configuration values using normalized labels."""
+
+        normalized_key = cls.normalize_key(key)
+
+        for config_key, values in config.items():
+            if cls.normalize_key(config_key) == normalized_key:
+                return values
+
+        return []
 
     # ==========================================================
     # Query Expansion
@@ -72,35 +88,55 @@ class RecommendationEngine:
     def build_query(self, skin_type, skin_concern):
 
         skin_type = str(skin_type).strip().lower()
-        skin_concern = str(skin_concern).strip().lower()
+
+        # Support a single concern or multiple concerns.
+        if isinstance(skin_concern, (list, tuple, set)):
+            concerns = [
+                str(concern).strip().lower()
+                for concern in skin_concern
+                if str(concern).strip()
+            ]
+        else:
+            concerns = [
+                str(skin_concern).strip().lower()
+            ]
 
         query_terms = []
 
-        # 1. Input skin type
+        # 1. User-selected skin type.
         query_terms.append(skin_type)
 
-        # 2. Input skin concern
-        query_terms.append(skin_concern)
-
-        # 3. Sinonim skin type
+        # 2. Skin type synonyms.
         query_terms.extend(
-            SKIN_TYPE_SYNONYMS.get(skin_type, [])
+            self.get_config_values(
+                SKIN_TYPE_SYNONYMS,
+                skin_type
+            )
         )
 
-        # 4. Sinonim skin concern
-        query_terms.extend(
-            SKIN_CONCERN_SYNONYMS.get(skin_concern, [])
-        )
+        # 3. User-selected skin concerns.
+        query_terms.extend(concerns)
 
-        # 5. Kandidat active ingredients berdasarkan concern
-        query_terms.extend(
-            ACTIVE_INGREDIENTS.get(skin_concern, [])
-        )
+        # 4. Skin concern synonyms and active ingredients.
+        for concern in concerns:
 
-        # Gabungkan seluruh istilah menjadi query.
+            query_terms.extend(
+                self.get_config_values(
+                    SKIN_CONCERN_SYNONYMS,
+                    concern
+                )
+            )
+
+            query_terms.extend(
+                self.get_config_values(
+                    ACTIVE_INGREDIENTS,
+                    concern
+                )
+            )
+
+        # 5. Clean and tokenize the expanded query.
         query = " ".join(query_terms)
 
-        # Gunakan preprocessing yang sama dengan data produk.
         query = self.processor.clean_text(query)
         tokens = self.processor.tokenize(query)
 
@@ -117,35 +153,34 @@ class RecommendationEngine:
         show_similarity=True
     ):
 
-        # 1. Bangun query dari input pengguna.
+        # 1. Build the expanded query from the user's input.
         query = self.build_query(
             skin_type,
             skin_concern
         )
 
-        # 2. Ubah query menjadi vektor TF-IDF.
+        # 2. Transform the query using the fitted TF-IDF vectorizer.
         query_vector = self.vectorizer.transform(
             [query]
         )
 
-        # 3. Hitung cosine similarity terhadap seluruh produk.
-        similarity = cosine_similarity(
+        # 3. Calculate cosine similarity for every product.
+        similarity_scores = cosine_similarity(
             query_vector,
             self.tfidf_matrix
         ).flatten()
 
-        # 4. Simpan skor kemiripan.
+        # 4. Attach each product's individual similarity score.
         candidate_df = self.df.copy()
-        candidate_df["similarity"] = similarity
+        candidate_df["similarity"] = similarity_scores
 
-        # 5. Urutkan produk dari skor tertinggi.
+        # 5. Rank products by cosine similarity.
         candidate_df = candidate_df.sort_values(
             by="similarity",
             ascending=False
         )
 
-        # 6. Ambil produk dengan skor tertinggi
-        # pada setiap kategori yang tersedia.
+        # 6. Select the highest-scoring product in each category.
         recommendations = {}
 
         categories = [
@@ -169,10 +204,10 @@ class RecommendationEngine:
 
             top_product = category_df.iloc[0]
 
-            # Format informasi produk.
+            # Format the recommended product.
             result = format_product(top_product)
 
-            # Tambahkan skor jika diperlukan.
+            # Include this product's cosine similarity score.
             if show_similarity:
                 result["similarity"] = round(
                     float(top_product["similarity"]),
@@ -181,6 +216,7 @@ class RecommendationEngine:
 
             recommendations[category.lower()] = result
 
+        # Return individual product results without any average score.
         return recommendations
 
     # ==========================================================
@@ -194,7 +230,6 @@ class RecommendationEngine:
         top_n=10
     ):
 
-        # Bangun query yang sama dengan proses rekomendasi.
         query = self.build_query(
             skin_type,
             skin_concern
@@ -204,14 +239,13 @@ class RecommendationEngine:
             [query]
         )
 
-        # Bandingkan query dengan seluruh produk.
-        similarity = cosine_similarity(
+        similarity_scores = cosine_similarity(
             query_vector,
             self.tfidf_matrix
         ).flatten()
 
         debug_df = self.df.copy()
-        debug_df["similarity"] = similarity
+        debug_df["similarity"] = similarity_scores
 
         debug_df = debug_df.sort_values(
             by="similarity",

@@ -185,9 +185,9 @@
 
                 <div class="info-card">
                     <img src="{{ asset('images/skin-concern/12redness.png') }}"
-                         alt="Redness and irritation"
+                         alt="Redness"
                          class="info-image">
-                    <h3>Redness/Irritation</h3>
+                    <h3>Redness</h3>
                     <p>Red or uncomfortable skin associated with irritation or inflammation.</p>
                 </div>
 

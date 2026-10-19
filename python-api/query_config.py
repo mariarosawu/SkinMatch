@@ -106,9 +106,9 @@ SKIN_CONCERN_SYNONYMS = {
         "oiliness"
     ],
 
-    "irritation-prone skin": [
-        "irritation-prone skin",
-        "irritation prone skin",
+    "irritation skin": [
+        "irritation skin",
+        "irritation",
         "easily irritated skin",
         "irritation-prone",
         "skin prone to irritation"
@@ -116,6 +116,7 @@ SKIN_CONCERN_SYNONYMS = {
 
     "dehydrated skin": [
         "dehydrated skin",
+        "dehydrated",
         "skin dehydration",
         "dehydration",
         "lack of water",
@@ -124,6 +125,7 @@ SKIN_CONCERN_SYNONYMS = {
 
     "sensitive skin": [
         "sensitive skin",
+        "sensitive",
         "skin sensitivity",
         "reactive skin",
         "easily irritated skin"
@@ -153,12 +155,10 @@ SKIN_CONCERN_SYNONYMS = {
         "lackluster skin"
     ],
 
-    "redness/irritation": [
+    "redness": [
         "redness",
         "skin redness",
         "red skin",
-        "skin irritation",
-        "redness and irritation"
     ],
 
     "uneven skin tone": [
@@ -224,59 +224,168 @@ SKIN_CONCERN_SYNONYMS = {
 }
 
 
+
 # ============================================================
 # Active Ingredients
-# Kata kunci pendukung berdasarkan skin concern
+# Ingredient keywords and INCI synonyms mapped to skin concerns
+#
+# Purpose:
+# - Expand ingredient matching for content-based recommendations.
+# - Recognize common ingredient names and INCI variations.
+# - Support TF-IDF query expansion and ingredient-based filtering.
+#
+# Important:
+# - These keywords indicate potential ingredient relevance,
+#   not guaranteed product efficacy.
+# - Ingredient concentration, formulation, product type, and
+#   contact time may affect the actual benefits.
 # ============================================================
 
 ACTIVE_INGREDIENTS = {
+    # --------------------------------------------------------
+    # ACNE AND CLOGGED PORES
+    # --------------------------------------------------------
+
     "acne": [
         "salicylic acid",
+        "beta hydroxy acid",
+        "bha",
+        "capryloyl salicylic acid",
+        "lipo hydroxy acid",
         "benzoyl peroxide",
         "sulfur",
         "tea tree",
-        "niacinamide"
+        "melaleuca alternifolia leaf oil",
+        "niacinamide",
+        "azelaic acid",
+        "zinc pca",
+        "zinc gluconate",
+        "zinc oxide",
+        "retinol",
+        "adapalene"
     ],
 
     "clogged pores": [
         "salicylic acid",
         "bha",
+        "beta hydroxy acid",
+        "capryloyl salicylic acid",
+        "lipo hydroxy acid",
         "glycolic acid",
-        "lactic acid"
+        "lactic acid",
+        "mandelic acid",
+        "gluconolactone",
+        "lactobionic acid",
+        "retinol",
+        "retinal",
+        "niacinamide"
     ],
 
     "blackheads": [
         "salicylic acid",
         "bha",
-        "glycolic acid"
+        "beta hydroxy acid",
+        "capryloyl salicylic acid",
+        "glycolic acid",
+        "mandelic acid",
+        "lactic acid",
+        "retinol",
+        "retinal",
+        "niacinamide"
     ],
 
     "whiteheads": [
         "salicylic acid",
         "bha",
-        "retinol"
+        "capryloyl salicylic acid",
+        "glycolic acid",
+        "mandelic acid",
+        "lactic acid",
+        "retinol",
+        "retinal",
+        "azelaic acid"
     ],
 
     "excess oil": [
         "niacinamide",
         "salicylic acid",
+        "bha",
         "zinc",
-        "zinc pca"
+        "zinc pca",
+        "zinc gluconate",
+        "sulfur",
+        "clay",
+        "kaolin",
+        "bentonite",
+        "silica",
+        "carnitine",
+        "green tea",
+        "camellia sinensis leaf extract",
+        "witch hazel",
+        "hamamelis virginiana"
     ],
 
-    "irritation-prone skin": [
+    "mild acne": [
+        "salicylic acid",
+        "bha",
+        "niacinamide",
+        "sulfur",
+        "azelaic acid",
+        "zinc pca",
+        "zinc gluconate",
+        "tea tree",
+        "melaleuca alternifolia leaf oil",
+        "green tea",
+        "camellia sinensis leaf extract"
+    ],
+
+    "inflamed acne": [
+        "benzoyl peroxide",
+        "salicylic acid",
+        "azelaic acid",
+        "niacinamide",
+        "sulfur",
+        "zinc gluconate",
+        "centella asiatica",
+        "madecassoside",
         "panthenol",
         "allantoin",
-        "centella asiatica",
-        "madecassoside"
+        "bisabolol",
+        "dipotassium glycyrrhizate"
     ],
+
+    # --------------------------------------------------------
+    # HYDRATION AND SKIN BARRIER
+    # --------------------------------------------------------
 
     "dehydrated skin": [
         "hyaluronic acid",
+        "sodium hyaluronate",
+        "hydrolyzed hyaluronic acid",
+        "sodium acetylated hyaluronate",
+        "hydrolyzed sodium hyaluronate",
         "glycerin",
+        "glycerol",
+        "butylene glycol",
+        "propylene glycol",
+        "propanediol",
+        "pentylene glycol",
         "betaine",
         "panthenol",
-        "sodium hyaluronate"
+        "dexpanthenol",
+        "sodium pca",
+        "pca",
+        "sodium lactate",
+        "trehalose",
+        "saccharide isomerate",
+        "beta glucan",
+        "biosaccharide gum-1",
+        "urea",
+        "hydroxyethyl urea",
+        "polyglutamic acid",
+        "amino acids",
+        "hydrolyzed collagen",
+        "collagen"
     ],
 
     "sensitive skin": [
@@ -284,51 +393,155 @@ ACTIVE_INGREDIENTS = {
         "allantoin",
         "centella asiatica",
         "madecassoside",
-        "ceramide"
+        "asiaticoside",
+        "asiatic acid",
+        "madecassic acid",
+        "ceramide",
+        "ceramide np",
+        "ceramide ap",
+        "ceramide eop",
+        "beta glucan",
+        "bisabolol",
+        "colloidal oatmeal",
+        "avena sativa kernel flour",
+        "dipotassium glycyrrhizate",
+        "glycyrrhetinic acid",
+        "aloe vera",
+        "aloe barbadensis leaf juice",
+        "ectoin",
+        "squalane",
+        "hydrogenated lecithin"
+    ],
+
+    "irritation skin": [
+        "panthenol",
+        "allantoin",
+        "centella asiatica",
+        "madecassoside",
+        "asiaticoside",
+        "bisabolol",
+        "beta glucan",
+        "colloidal oatmeal",
+        "avena sativa kernel flour",
+        "dipotassium glycyrrhizate",
+        "glycyrrhetinic acid",
+        "aloe vera",
+        "aloe barbadensis leaf juice",
+        "ectoin",
+        "licorice extract",
+        "glycyrrhiza glabra root extract",
+        "glycyrrhiza inflata root extract",
+        "chamomile",
+        "chamomilla recutita flower extract",
+        "madecassic acid"
     ],
 
     "damaged skin barrier": [
         "ceramide",
-        "panthenol",
+        "ceramide np",
+        "ceramide ap",
+        "ceramide eop",
+        "ceramide ns",
+        "ceramide as",
         "cholesterol",
+        "phytosphingosine",
+        "fatty acids",
+        "linoleic acid",
+        "linolenic acid",
+        "stearic acid",
+        "palmitic acid",
         "squalane",
-        "fatty acids"
+        "squalene",
+        "panthenol",
+        "glycerin",
+        "petrolatum",
+        "paraffinum liquidum",
+        "mineral oil",
+        "dimethicone",
+        "shea butter",
+        "butyrospermum parkii butter",
+        "colloidal oatmeal",
+        "beta glucan",
+        "hydrogenated lecithin",
+        "niacinamide",
+        "urea",
+        "ectoin"
     ],
 
-    "mild acne": [
-        "salicylic acid",
-        "niacinamide",
-        "sulfur",
-        "azelaic acid"
-    ],
+    # --------------------------------------------------------
+    # DULLNESS AND UNEVEN SKIN TONE
+    # --------------------------------------------------------
 
     "dull skin": [
         "vitamin c",
+        "ascorbic acid",
+        "ascorbyl glucoside",
+        "sodium ascorbyl phosphate",
+        "magnesium ascorbyl phosphate",
+        "3-o-ethyl ascorbic acid",
+        "ascorbyl tetraisopalmitate",
         "niacinamide",
         "glycolic acid",
-        "lactic acid"
-    ],
-
-    "redness/irritation": [
-        "centella asiatica",
-        "allantoin",
-        "panthenol",
-        "madecassoside"
+        "lactic acid",
+        "mandelic acid",
+        "gluconolactone",
+        "lactobionic acid",
+        "ferulic acid",
+        "tocopherol",
+        "tocopheryl acetate",
+        "licorice extract",
+        "alpha arbutin"
     ],
 
     "uneven skin tone": [
         "niacinamide",
         "vitamin c",
+        "ascorbic acid",
+        "ascorbyl glucoside",
+        "sodium ascorbyl phosphate",
+        "magnesium ascorbyl phosphate",
+        "3-o-ethyl ascorbic acid",
+        "ascorbyl tetraisopalmitate",
         "alpha arbutin",
-        "tranexamic acid"
+        "arbutin",
+        "tranexamic acid",
+        "kojic acid",
+        "azelaic acid",
+        "licorice extract",
+        "glycyrrhiza glabra root extract",
+        "glycyrrhiza inflata root extract",
+        "glabridin",
+        "4-butylresorcinol",
+        "resorcinol",
+        "thiamidol",
+        "diglucosyl gallic acid",
+        "glycolic acid",
+        "lactic acid"
     ],
 
     "hyperpigmentation": [
         "niacinamide",
         "alpha arbutin",
+        "arbutin",
         "tranexamic acid",
         "kojic acid",
-        "vitamin c"
+        "vitamin c",
+        "ascorbic acid",
+        "ascorbyl glucoside",
+        "sodium ascorbyl phosphate",
+        "magnesium ascorbyl phosphate",
+        "3-o-ethyl ascorbic acid",
+        "ascorbyl tetraisopalmitate",
+        "azelaic acid",
+        "4-butylresorcinol",
+        "thiamidol",
+        "glabridin",
+        "licorice extract",
+        "diglucosyl gallic acid",
+        "glycolic acid",
+        "lactic acid",
+        "retinol",
+        "retinal"
     ],
 
     "acne marks": [
@@ -336,45 +549,173 @@ ACTIVE_INGREDIENTS = {
         "azelaic acid",
         "alpha arbutin",
         "tranexamic acid",
-        "vitamin c"
-    ],
-
-    "inflamed acne": [
-        "benzoyl peroxide",
-        "salicylic acid",
-        "azelaic acid",
-        "niacinamide"
-    ],
-
-    "early aging": [
+        "kojic acid",
+        "vitamin c",
+        "ascorbic acid",
+        "ascorbyl glucoside",
+        "sodium ascorbyl phosphate",
+        "3-o-ethyl ascorbic acid",
         "retinol",
         "retinal",
-        "peptide",
-        "bakuchiol",
-        "adenosine"
-    ],
-
-    "fine lines": [
-        "retinol",
-        "retinal",
-        "peptide",
-        "hyaluronic acid",
-        "adenosine"
+        "glycolic acid",
+        "lactic acid",
+        "mandelic acid",
+        "licorice extract",
+        "4-butylresorcinol"
     ],
 
     "dark spots": [
         "niacinamide",
         "alpha arbutin",
+        "arbutin",
         "tranexamic acid",
         "kojic acid",
-        "vitamin c"
+        "vitamin c",
+        "ascorbic acid",
+        "ascorbyl glucoside",
+        "sodium ascorbyl phosphate",
+        "magnesium ascorbyl phosphate",
+        "3-o-ethyl ascorbic acid",
+        "ascorbyl tetraisopalmitate",
+        "azelaic acid",
+        "4-butylresorcinol",
+        "thiamidol",
+        "glabridin",
+        "licorice extract",
+        "diglucosyl gallic acid",
+        "retinol",
+        "retinal"
     ],
 
-    "uv exposure": [
+    # --------------------------------------------------------
+    # REDNESS AND SKIN COMFORT
+    # --------------------------------------------------------
+
+    "redness": [
+        "centella asiatica",
+        "madecassoside",
+        "asiaticoside",
+        "asiatic acid",
+        "madecassic acid",
+        "allantoin",
+        "panthenol",
+        "bisabolol",
+        "beta glucan",
+        "colloidal oatmeal",
+        "avena sativa kernel flour",
+        "dipotassium glycyrrhizate",
+        "glycyrrhetinic acid",
+        "aloe vera",
+        "ectoin",
+        "chamomile",
+        "green tea",
+        "camellia sinensis leaf extract"
+    ],
+
+    # --------------------------------------------------------
+    # EARLY AGING AND FINE LINES
+    # --------------------------------------------------------
+
+    "early aging": [
+        "retinol",
+        "retinal",
+        "retinyl palmitate",
+        "retinyl propionate",
+        "bakuchiol",
+        "peptide",
+        "palmitoyl tripeptide-1",
+        "palmitoyl tetrapeptide-7",
+        "palmitoyl pentapeptide-4",
+        "copper tripeptide-1",
+        "acetyl hexapeptide-8",
+        "adenosine",
+        "vitamin c",
+        "ascorbic acid",
+        "tocopherol",
+        "tocopheryl acetate",
+        "coenzyme q10",
+        "ubiquinone",
+        "ferulic acid",
+        "niacinamide",
+        "hyaluronic acid",
+        "sodium hyaluronate",
+        "sunscreen",
         "zinc oxide",
         "titanium dioxide",
+        "avobenzone"
+    ],
+
+    "fine lines": [
+        "retinol",
+        "retinal",
+        "retinyl palmitate",
+        "retinyl propionate",
+        "bakuchiol",
+        "peptide",
+        "palmitoyl tripeptide-1",
+        "palmitoyl tetrapeptide-7",
+        "palmitoyl pentapeptide-4",
+        "copper tripeptide-1",
+        "acetyl hexapeptide-8",
+        "adenosine",
+        "hyaluronic acid",
+        "sodium hyaluronate",
+        "hydrolyzed hyaluronic acid",
+        "glycerin",
+        "polyglutamic acid",
+        "collagen",
+        "hydrolyzed collagen",
+        "niacinamide",
+        "vitamin c",
+        "ascorbic acid",
+        "tocopherol",
+        "bakuchiol"
+    ],
+
+    # --------------------------------------------------------
+    # UV PROTECTION
+    # --------------------------------------------------------
+
+    "uv exposure": [
+        # Mineral UV filters
+        "zinc oxide",
+        "titanium dioxide",
+
+        # UVA filters
         "avobenzone",
+        "butyl methoxydibenzoylmethane",
+        "diethylamino hydroxybenzoyl hexyl benzoate",
+        "dihydroxybenzophenone",
+        "ecamsule",
+
+        # Broad-spectrum filters
+        "bis-ethylhexyloxyphenol methoxyphenyl triazine",
+        "bemotrizinol",
+        "methylene bis-benzotriazolyl tetramethylbutylphenol",
+        "bisoctrizole",
+
+        # Primarily UVB filters
         "octocrylene",
-        "octinoxate"
+        "octinoxate",
+        "ethylhexyl methoxycinnamate",
+        "homosalate",
+        "octisalate",
+        "ethylhexyl salicylate",
+        "octyl salicylate",
+        "ethylhexyl triazone",
+        "phenylbenzimidazole sulfonic acid",
+        "ensulizole",
+        "isoamyl p-methoxycinnamate",
+        "amiloxate",
+        "polysilicone-15",
+
+        # Supporting antioxidants
+        "tocopherol",
+        "tocopheryl acetate",
+        "vitamin c",
+        "ascorbic acid",
+        "ferulic acid",
+        "green tea",
+        "camellia sinensis leaf extract"
     ]
 }

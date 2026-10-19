@@ -105,6 +105,52 @@
             </div>
         </section>
 
+                {{-- DATASET AND IMAGE SOURCES --}}
+        <section class="about-block">
+            <div class="about-block-icon">
+                <i class="fa-solid fa-database"></i>
+            </div>
+            <h2>Dataset and Image Sources</h2>
+
+            <p>
+                The skincare product dataset used in SkinMatch was manually
+                collected from <strong>Sociolla</strong> and
+                <strong>Guardian Indonesia</strong>. Product information was
+                gathered from their websites and compiled into a structured
+                dataset containing product names, ingredients, skin types,
+                and skin concerns to support the recommendation process.
+            </p>
+
+            <p>
+                The illustrative images used to represent skin types and skin
+                concerns on the website were obtained from internet sources.
+                These images serve as visual references to help users better
+                understand the skin types and concerns presented by SkinMatch.
+            </p>
+        </section>
+
+        {{-- SYSTEM EVALUATION --}}
+        <section class="about-block">
+            <div class="about-block-icon">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h2>System Evaluation</h2>
+
+            <p>
+                SkinMatch was evaluated by an expert to assess the
+                suitability of the system's recommendations and its
+                implementation. The evaluation was conducted as part of
+                the thesis research to support the assessment of the
+                system's functionality and recommendation results.
+            </p>
+
+            <p>
+                In addition to expert evaluation, black-box testing was
+                performed to verify that the system's features function
+                according to the specified requirements.
+            </p>
+        </section>
+        
         {{-- FLOW --}}
         <section class="about-block">
             <div class="about-block-icon">

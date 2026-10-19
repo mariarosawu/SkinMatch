@@ -9,9 +9,7 @@ from recommendation import RecommendationEngine
 # Load Recommendation Engine (sekali saat startup)
 # ==========================================
 
-engine = RecommendationEngine(
-    "data/datasetskincareta.xlsx"
-)
+engine = RecommendationEngine()
 
 
 # ==========================================
