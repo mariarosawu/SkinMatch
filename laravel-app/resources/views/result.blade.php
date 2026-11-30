@@ -4,6 +4,25 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('css/result.css') }}">
+<style>
+    .result-category { margin-top: 32px; }
+    .result-category > h2 { margin-bottom: 14px; }
+    .product-card .rank { font-weight: 700; opacity: 0.6; }
+    .product-card p { margin: 4px 0; }
+    .similarity-list { list-style: none; padding: 0; margin: 14px 0 0; }
+    .similarity-list li {
+        display: grid;
+        grid-template-columns: 1fr 90px 52px;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.88rem;
+        margin-bottom: 6px;
+    }
+    .similarity-list .bar { height: 8px; background: #eee; border-radius: 99px; overflow: hidden; }
+    .similarity-list .bar > span { display: block; height: 100%; background: var(--product-border, #999); }
+    .similarity-list li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+    .note { margin-top: 24px; font-style: italic; opacity: 0.8; }
+</style>
 @endpush
 
 @section('content')
@@ -100,133 +119,53 @@
 
         </div>
 
+        {{-- PRODUCTS: Top-N per category, similarity shown per attribute (no average) --}}
         @php
-            $categories = [
-                'facewash',
-                'moisturizer',
-                'sunscreen',
+            $labels = ['facewash' => 'Facewash', 'moisturizer' => 'Moisturizer', 'sunscreen' => 'Sunscreen'];
+            $simLabels = [
+                'skin_type' => 'Kecocokan jenis kulit',
+                'skin_concern' => 'Kecocokan masalah kulit',
+                'active_ingredients' => 'Kecocokan kandungan aktif',
             ];
+            $summary = $summary ?? [];
         @endphp
 
-        {{-- PRODUCTS --}}
-        <div class="result-grid">
+        @foreach ($labels as $key => $title)
+            <section class="result-category">
+                <h2>{{ $title }}</h2>
 
-            @foreach($categories as $key)
+                <div class="result-grid">
+                    @forelse ((array) ($data[$key] ?? []) as $product)
+                        <article
+                            class="product-card"
+                            style="--product-border: {{ $skinTypeBorder }}; border-color: {{ $skinTypeBorder }};">
+                            <span class="rank">#{{ $product['rank'] ?? $loop->iteration }}</span>
+                            <h3>{{ $product['product_name'] ?? 'Unnamed Product' }}</h3>
+                            <p><strong>Kandungan aktif:</strong> {{ $product['active_ingredients'] ?: '-' }}</p>
+                            <p><strong>Jenis kulit:</strong> {{ $product['skin_type'] ?? '-' }}</p>
+                            <p><strong>Masalah kulit:</strong> {{ $product['skin_concern'] ?? '-' }}</p>
 
-                @php
-                    $product = $data[$key] ?? null;
-                @endphp
+                            <ul class="similarity-list">
+                                @foreach ((array) ($product['similarity'] ?? []) as $attr => $value)
+                                    @php $pct = max(0, min(100, (float) $value * 100)); @endphp
+                                    <li>
+                                        <span>{{ $simLabels[$attr] ?? $attr }}</span>
+                                        <span class="bar"><span style="width: {{ $pct }}%"></span></span>
+                                        <span>{{ number_format($pct, 1) }}%</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </article>
+                    @empty
+                        <p>Tidak ada produk {{ strtolower($title) }} yang cocok dengan jenis kulit Anda.</p>
+                    @endforelse
+                </div>
+            </section>
+        @endforeach
 
-                @if($product)
-
-                    <div
-                        class="product-card"
-                        style="--product-border: {{ $skinTypeBorder }}; border-color: {{ $skinTypeBorder }};"
-                    >
-
-                        <div class="product-header">
-                            <div>
-                                <small class="product-category">
-                                    {{ strtoupper($product['category'] ?? $key) }}
-                                </small>
-
-                                <h3>
-                                    {{ $product['product_name'] ?? 'Unnamed Product' }}
-                                </h3>
-
-                                @if(
-                                    isset($product['similarity']) &&
-                                    is_numeric($product['similarity'])
-                                )
-                                    <p class="product-similarity">
-                                        Similarity: {{ number_format((float) $product['similarity'], 3) }}
-                                    </p>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <h5>Main Ingredients</h5>
-
-                        <div class="ingredient-list">
-                            @php
-                                $mainIngredients = $product['main_ingredients'] ?? [];
-
-                                if (is_string($mainIngredients)) {
-                                    $mainIngredients = [$mainIngredients];
-                                }
-
-                                if (!is_array($mainIngredients)) {
-                                    $mainIngredients = [];
-                                }
-                            @endphp
-
-                            @forelse($mainIngredients as $ingredient)
-                                <span class="ingredient">
-                                    {{ $ingredient }}
-                                </span>
-                            @empty
-                                <span>No ingredient information available.</span>
-                            @endforelse
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <h5>Why this product?</h5>
-
-                        <p class="product-reason">
-                            {{ $product['reason'] ?? 'No product explanation available.' }}
-                        </p>
-
-                        <div class="divider"></div>
-
-                        <div class="product-footer">
-                            <div>
-                                <small>Suitable Skin Type</small>
-                                <p>
-                                    {{ ucwords(str_replace('-', ' ', (string) ($product['skin_type'] ?? 'Not specified'))) }}
-                                </p>
-                            </div>
-
-                            <div>
-                                <small>Targets</small>
-                                <p>
-                                    {{ ucwords(str_replace('-', ' ', (string) ($product['skin_concern'] ?? 'Not specified'))) }}
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
-
-                @else
-
-                    <div
-                        class="product-card"
-                        style="--product-border: {{ $skinTypeBorder }}; border-color: {{ $skinTypeBorder }};"
-                    >
-                        <div class="product-header">
-                            <div>
-                                <small class="product-category">
-                                    {{ strtoupper($key) }}
-                                </small>
-
-                                <h3>No Recommendation</h3>
-                            </div>
-                        </div>
-
-                        <div class="divider"></div>
-
-                        <p class="product-reason">
-                            Sorry, no suitable product was found for this category based on your selected skin profile.
-                        </p>
-                    </div>
-
-                @endif
-
-            @endforeach
-
-        </div>
+        @if (empty($summary['active_selected']))
+            <p class="note">Anda tidak memilih kandungan aktif, sehingga urutan rekomendasi ditentukan oleh kecocokan masalah kulit.</p>
+        @endif
 
         {{-- ACTION --}}
         <div class="action">

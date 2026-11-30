@@ -487,3 +487,14 @@
         line-height:1.35;
     }
 }
+
+.form-help a {
+    color: #8B5E3C;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.form-help a:hover {
+    color: #6F452B;
+    text-decoration: underline;
+}

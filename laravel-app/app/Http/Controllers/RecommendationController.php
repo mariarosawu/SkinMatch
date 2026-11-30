@@ -73,7 +73,7 @@ class RecommendationController extends Controller
             (object)['name'=>'acne marks', 'description'=>'Marks left behind after acne heals', 'image'=>'images/skin-concern/15acne_marks.jpg'],
             (object)['name'=>'inflammed acne', 'description'=>'Red, swollen, or painful acne', 'image'=>'images/skin-concern/16inflammed_acne.png'],
             (object)['name'=>'early aging', 'description'=>'Early visible signs of skin aging', 'image'=>'images/skin-concern/17early_aging.png'],
-            (object)['name'=>'fine lines', 'description'=>'Small lines that appear on the skin', 'image'=>'images/skin-concern/18fine_lines.jpg'],
+            (object)['name'=>'fine lines', 'description'=>'Small lines that appear on the skin', 'image'=>'images/skin-concern/18_fine_lines.jpg'],
             (object)['name'=>'dark spots', 'description'=>'Visible dark spots or patches on the skin', 'image'=>'images/skin-concern/19dark_spots.png'],
             (object)['name'=>'uv exposure', 'description'=>'Skin concerns related to ultraviolet radiation exposure', 'image'=>'images/skin-concern/20_uv.jpg'],
         ];
@@ -90,96 +90,51 @@ class RecommendationController extends Controller
     public function recommend(Request $request)
     {
         $validated = $request->validate([
-            'skin_type' => 'required|string',
-            'skin_concern' => 'required|array|min:1',
-            'skin_concern.*' => 'required|string',
+            'skin_type'            => 'required|string',
+            'skin_concern'         => 'required|array|min:1',
+            'skin_concern.*'       => 'string',
+            'active_ingredients'   => 'nullable|array',
+            'active_ingredients.*' => 'string',
         ]);
 
         try {
-            $response = Http::timeout(15)->post(
-                'http://127.0.0.1:8001/recommend',
-                [
-                    'skin_type' => strtolower(trim($validated['skin_type'])),
-                    'skin_concern' => implode(', ', $validated['skin_concern']),
-                ]
-            );
-
-            if (!$response->successful()) {
-                Log::error('SkinMatch AI request failed.', [
-                    'status' => $response->status(),
-                    'response' => $response->body(),
-                ]);
-
-                return back()->withInput()->with(
-                    'error',
-                    'Failed to generate recommendations. Please check the AI server.'
-                );
-            }
-
-            $data = $response->json();
-
-            if (!is_array($data) || empty($data)) {
-                Log::error('SkinMatch AI returned an invalid response.');
-
-                return back()->withInput()->with(
-                    'error',
-                    'Invalid data format received from the AI server.'
-                );
-            }
-
-            // Remove the summary because the result page no longer uses it.
-            unset($data['_summary']);
-
-            // Check whether at least one expected product category exists.
-            $categories = ['facewash', 'moisturizer', 'sunscreen'];
-            $hasRecommendation = false;
-
-            foreach ($categories as $category) {
-                if (
-                    isset($data[$category]) &&
-                    is_array($data[$category])
-                ) {
-                    $hasRecommendation = true;
-                    break;
-                }
-            }
-
-            if (!$hasRecommendation) {
-                Log::error('SkinMatch AI returned no valid product categories.', [
-                    'response' => $data,
-                ]);
-
-                return back()->withInput()->with(
-                    'error',
-                    'No valid product recommendations were received.'
-                );
-            }
-
-            return view('result', [
-                'data' => $data,
-                'input' => $validated,
+            $response = Http::timeout(15)->post('http://127.0.0.1:8001/recommend', [
+                'skin_type'          => strtolower(trim($validated['skin_type'])),
+                'skin_concern'       => $validated['skin_concern'],
+                'active_ingredients' => $validated['active_ingredients'] ?? [],
             ]);
-
         } catch (ConnectionException $e) {
-            Log::error('SkinMatch AI connection failed.', [
-                'message' => $e->getMessage(),
-            ]);
+            Log::error('SkinMatch AI connection failed.', ['message' => $e->getMessage()]);
 
-            return back()->withInput()->with(
-                'error',
-                'AI server is not accessible. Please start the Python API server.'
-            );
-
+            return back()->withInput()->withErrors(['api' => 'Layanan rekomendasi tidak dapat dihubungi.']);
         } catch (\Exception $e) {
-            Log::error('SkinMatch recommendation error.', [
-                'message' => $e->getMessage(),
+            Log::error('SkinMatch recommendation error.', ['message' => $e->getMessage()]);
+
+            return back()->withInput()->withErrors(['api' => 'Terjadi kesalahan saat memproses rekomendasi.']);
+        }
+
+        if (! $response->successful()) {
+            Log::error('SkinMatch AI request failed.', [
+                'status'   => $response->status(),
+                'response' => $response->body(),
             ]);
 
-            return back()->withInput()->with(
-                'error',
-                'An error occurred while generating recommendations.'
-            );
+            return back()->withInput()->withErrors(['api' => 'Rekomendasi gagal diproses.']);
         }
+
+        $data = $response->json() ?? [];
+        $summary = $data['_summary'] ?? [];
+        unset($data['_summary']);
+
+        if (empty($data['facewash']) && empty($data['moisturizer']) && empty($data['sunscreen'])) {
+            return back()->withInput()->withErrors(['api' => 'Tidak ada produk yang cocok.']);
+        }
+
+        return view('result', [
+            'data'    => $data,
+            'summary' => $summary,
+            'input'   => $validated,
+        ]);
     }
 
     /**

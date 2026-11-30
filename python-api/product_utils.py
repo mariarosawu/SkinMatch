@@ -8,7 +8,7 @@ Used to:
    identified ingredients.
 
 This utility does not modify the Content-Based Filtering method.
-Recommendations still use TF-IDF and cosine similarity.
+Recommendations use One-Hot Encoding and cosine similarity.
 """
 
 import re
@@ -819,5 +819,7 @@ def format_product(product):
 
         "skin_type": product["Skin_Type"],
 
-        "skin_concern": product["Skin_Concern"]
+        "skin_concern": product["Skin_Concern"],
+
+        "active_ingredients": product.get("Active_Ingredients", "") or ""
     }

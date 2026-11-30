@@ -232,7 +232,7 @@
                 </div>
 
                 <div class="info-card">
-                    <img src="{{ asset('images/skin-concern/18fine_lines.jpg') }}"
+                    <img src="{{ asset('images/skin-concern/18_fine_lines.jpg') }}"
                          alt="Fine lines"
                          class="info-image">
                     <h3>Fine Lines</h3>
@@ -290,6 +290,32 @@
                         from UV damage, premature aging, and hyperpigmentation.
                     </p>
                 </div>
+            </div>
+        </section>
+
+        {{-- ACTIVE INGREDIENTS (linked from the recommendation form) --}}
+        <section class="info-section" id="kandungan-aktif">
+            <h2 class="section-title">Kandungan Aktif</h2>
+
+            <p class="section-description">
+                Kandungan aktif berikut dapat dipilih pada halaman rekomendasi.
+                Setiap kandungan dipetakan ke masalah kulit yang dapat dibantunya.
+            </p>
+
+            <div class="info-grid">
+                @foreach (config('active_ingredients', []) as $active)
+                    <div class="info-card active-card">
+                        <h3>{{ $active['label'] }}</h3>
+                        <p>{{ $active['function'] }}</p>
+
+                        <small class="active-concern-label">Membantu masalah kulit:</small>
+                        <div class="active-concerns">
+                            @foreach ($active['concerns'] as $concern)
+                                <span class="active-concern">{{ ucwords($concern) }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </section>
 

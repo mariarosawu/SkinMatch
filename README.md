@@ -1,6 +1,6 @@
 # SkinMatch - User Manual
 
-> Personalized skincare recommendations using Content-Based Filtering, TF-IDF & Cosine Similarity.
+> Personalized skincare recommendations using Content-Based Filtering, One-Hot Encoding & Cosine Similarity.
 
 ---
 
@@ -135,7 +135,7 @@ Then open `.env` and configure:
 
 ```env
 APP_NAME=SkinMatch
-APP_URL=http://localhost:8000
+APP_URL=http://127.0.0.1:8080
 
 DB_CONNECTION=sqlite
 ```
@@ -163,7 +163,7 @@ You need to run **two servers** simultaneously. Open **two separate terminal win
 ```powershell
 cd python-api
 venv\Scripts\Activate.ps1
-uvicorn app:app --host 127.0.0.1 --port 8001 --reload
+uvicorn main:app --host 127.0.0.1 --port 8001 --reload
 ```
 
 You should see:
@@ -171,7 +171,7 @@ You should see:
 INFO:     Uvicorn running on http://127.0.0.1:8001
 INFO:     Loading SkinMatch Recommendation Engine
 INFO:     Loaded XXX skincare products
-INFO:     Building TF-IDF Matrix...
+INFO:     Building One-Hot Matrix...
 INFO:     Recommendation Engine Ready
 ```
 
@@ -185,19 +185,19 @@ Expected response: `{"message": "SkinMatch API Running"}`
 
 ```powershell
 cd laravel-app
-php artisan serve
+php artisan serve --host=127.0.0.1 --port=8080
 ```
 
 You should see:
 ```
-INFO  Server running on [http://127.0.0.1:8000].
+INFO  Server running on [http://127.0.0.1:8080].
 ```
 
 ### Open the Application
 
 Open your browser and go to:
 ```
-http://127.0.0.1:8000
+http://127.0.0.1:8080
 ```
 
 ---
@@ -230,7 +230,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
 ### Page not found / 404 errors
-- Make sure you're visiting `http://127.0.0.1:8000` (not `http://localhost:8000/laravel-app/public`).
+- Make sure you're visiting `http://127.0.0.1:8080` (not `http://localhost/laravel-app/public`).
 - Run `php artisan route:clear` and try again.
 
 ---
@@ -250,7 +250,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
 1. **User input** — skin type and skin concerns are collected from the form.
 2. **Query Expansion** — synonyms and associated active ingredients are added.
-3. **TF-IDF Vectorization** — the query and all products are converted to TF-IDF vectors.
+3. **One-Hot Encoding** — the query and all products are converted to binary (0/1) vectors.
 4. **Cosine Similarity** — the query vector is compared to every product vector.
 5. **Recommendation** — the highest-scoring product per category (Facewash, Moisturizer, Sunscreen) is returned.
 6. **Match Score** — the cosine similarity score is displayed as a percentage.

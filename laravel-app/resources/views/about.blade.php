@@ -76,16 +76,16 @@
 
             <div class="method-cards">
                 <div class="method-card">
-                    <h3>TF-IDF</h3>
-                    <p class="method-full">Term Frequency &mdash; Inverse Document Frequency</p>
+                    <h3>One-Hot Encoding</h3>
+                    <p class="method-full">Binary Feature Representation</p>
                     <p>
-                        TF-IDF converts text data (product ingredients, skin type, skin concern)
-                        into numerical vectors. It weighs each term by how frequently it appears
-                        in a product (TF) and how rare it is across the entire dataset (IDF),
-                        highlighting the most distinctive features of each product.
+                        One-Hot Encoding converts product attributes (skin type, skin concern,
+                        active ingredients) into binary vectors. Each position represents one
+                        attribute value: it is 1 if the product (or user) has that value and 0
+                        if it does not.
                     </p>
                     <div class="formula-box">
-                        <code>TF-IDF(t, d) = TF(t, d) &times; IDF(t)</code>
+                        <code>x<sub>i</sub> = 1 if attribute i is present, otherwise 0</code>
                     </div>
                 </div>
 
@@ -178,8 +178,8 @@
                 <div class="flow-step">
                     <div class="flow-num">3</div>
                     <div>
-                        <h4>TF-IDF Vectorization</h4>
-                        <p>Both the query and all products are converted into TF-IDF feature vectors.</p>
+                        <h4>One-Hot Encoding</h4>
+                        <p>Both the query and all products are converted into binary (0/1) one-hot vectors.</p>
                     </div>
                 </div>
 
@@ -211,11 +211,11 @@
             <div class="tech-grid">
                 <div class="tech-item">
                     <strong>Frontend</strong>
-                    <span>Laravel Blade, Bootstrap, CSS3</span>
+                    <span>Laravel Blade, Bootstrap, CSS</span>
                 </div>
                 <div class="tech-item">
                     <strong>Backend</strong>
-                    <span>Laravel 11 (PHP)</span>
+                    <span>Laravel 12</span>
                 </div>
                 <div class="tech-item">
                     <strong>AI Server</strong>
@@ -223,7 +223,7 @@
                 </div>
                 <div class="tech-item">
                     <strong>Algorithm</strong>
-                    <span>TF-IDF + Cosine Similarity (scikit-learn)</span>
+                    <span>One-Hot Encoding + Cosine Similarity</span>
                 </div>
             </div>
         </section>

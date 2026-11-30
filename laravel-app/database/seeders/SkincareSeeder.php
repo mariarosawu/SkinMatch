@@ -11,7 +11,7 @@ class SkincareSeeder extends Seeder
     public function run(): void
     {
         $filePath = database_path(
-            'seeders/files/skincare_dataset_with_actives.xlsx'
+            'seeders/files/skincare_dataset_new.xlsx'
         );
 
         if (!file_exists($filePath)) {
@@ -20,7 +20,7 @@ class SkincareSeeder extends Seeder
             );
         }
 
-        // Baca file Excel dan ambil sheet pertama.
+        // Read the Excel file and select the first sheet.
         $spreadsheet = IOFactory::load($filePath);
         $sheet = $spreadsheet->getActiveSheet();
 
@@ -32,7 +32,7 @@ class SkincareSeeder extends Seeder
             );
         }
 
-        // Baris pertama adalah header kolom.
+        // The first row contains column headers.
         $headers = array_map(
             fn ($header) => strtolower(trim((string) $header)),
             $rows[0]
@@ -40,7 +40,7 @@ class SkincareSeeder extends Seeder
 
         $headerMap = array_flip($headers);
 
-        // Kolom yang wajib tersedia pada file Excel.
+        // Required columns in the Excel file.
         $requiredColumns = [
             'no',
             'product_category',
@@ -62,7 +62,7 @@ class SkincareSeeder extends Seeder
         $batch = [];
         $insertedCount = 0;
 
-        // Lewati baris pertama karena berisi header.
+        // Skip the first row because it contains column headers.
         foreach (array_slice($rows, 1) as $row) {
             $getValue = function (string $column) use (
                 $row,
@@ -80,7 +80,7 @@ class SkincareSeeder extends Seeder
             $sourceNo = $getValue('no');
             $productName = $getValue('product_name');
 
-            // Lewati baris kosong atau tanpa identitas produk.
+            // Skip empty rows or rows without a product name.
             if (
                 $sourceNo === null ||
                 $productName === null
@@ -96,13 +96,11 @@ class SkincareSeeder extends Seeder
                 'skin_type' => $getValue('skin_type'),
                 'skin_concern' => $getValue('skin_concern'),
                 'active_ingredients' => $getValue('active_ingredients'),
-                'matched_ingredient_terms' =>
-                    $getValue('matched_ingredient_terms'),
                 'created_at' => now(),
                 'updated_at' => now(),
             ];
 
-            // Simpan per 100 baris agar proses lebih efisien.
+            // Process data in batches of 100 rows.
             if (count($batch) >= 100) {
                 DB::table('skincare_products')->upsert(
                     $batch,
@@ -123,7 +121,7 @@ class SkincareSeeder extends Seeder
             }
         }
 
-        // Simpan sisa data yang belum mencapai 100 baris.
+        // Save the remaining rows.
         if (!empty($batch)) {
             DB::table('skincare_products')->upsert(
                 $batch,

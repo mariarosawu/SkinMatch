@@ -7,6 +7,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const radioInputs = document.querySelectorAll('input[name="skin_type"]');
     const checkboxInputs = document.querySelectorAll('input[name="skin_concern[]"]');
 
+    // Validation notification elements (defined in recommendation.blade.php)
+    const alertBox = document.getElementById("formValidationAlert");
+    const alertList = document.getElementById("formValidationList");
+    const typeCard = document.getElementById("skinTypeCard");
+    const concernCard = document.getElementById("skinConcernCard");
+    const typeError = document.getElementById("skinTypeError");
+    const concernError = document.getElementById("skinConcernError");
+
+    const MSG_TYPE = "Select your skin type.";
+    const MSG_CONCERN = "Select at least one skin concern.";
+
     // Sync card 'selected' class based on input checked status
     function syncCardState(input) {
         const card = input.closest(".option-card");
@@ -35,27 +46,61 @@ document.addEventListener("DOMContentLoaded", () => {
         input.addEventListener("change", () => syncCardState(input));
     });
 
-    // Form submission validation
+    // ------------------------------------------------------
+    // Validation notifications
+    // ------------------------------------------------------
+    const hasSkinType = () =>
+        document.querySelector('input[name="skin_type"]:checked') !== null;
+
+    const hasConcern = () =>
+        document.querySelector('input[name="skin_concern[]"]:checked') !== null;
+
+    function setError(card, errorEl, show) {
+        if (card) card.classList.toggle("has-error", show);
+        if (errorEl) errorEl.hidden = !show;
+    }
+
+    function renderAlert(messages) {
+        if (!alertBox || !alertList) return;
+
+        alertList.innerHTML = "";
+        messages.forEach(text => {
+            const li = document.createElement("li");
+            li.textContent = text;
+            alertList.appendChild(li);
+        });
+
+        alertBox.hidden = messages.length === 0;
+    }
+
     if (form) {
+        // Form submission validation
         form.addEventListener("submit", (e) => {
-            const hasSkinType = document.querySelector('input[name="skin_type"]:checked');
-            const hasConcern = document.querySelector('input[name="skin_concern[]"]:checked');
+            const typeOk = hasSkinType();
+            const concernOk = hasConcern();
 
-            if (!hasSkinType) {
+            setError(typeCard, typeError, !typeOk);
+            setError(concernCard, concernError, !concernOk);
+
+            if (!typeOk || !concernOk) {
                 e.preventDefault();
-                alert("Please select your skin type in Step 1.");
-                const step1 = document.querySelector(".recommendation-card");
-                if (step1) step1.scrollIntoView({ behavior: "smooth" });
+
+                const messages = [];
+                if (!typeOk) messages.push(MSG_TYPE);
+                if (!concernOk) messages.push(MSG_CONCERN);
+                renderAlert(messages);
+
+                // Scroll to the first section that still needs an answer.
+                const firstMissing = !typeOk ? typeCard : concernCard;
+                if (firstMissing) {
+                    firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+                if (alertBox) alertBox.focus({ preventScroll: true });
+
                 return false;
             }
 
-            if (!hasConcern) {
-                e.preventDefault();
-                alert("Please select at least one skin concern in Step 2.");
-                const step2 = document.querySelectorAll(".recommendation-card")[1];
-                if (step2) step2.scrollIntoView({ behavior: "smooth" });
-                return false;
-            }
+            renderAlert([]);
 
             // Disable submit button & show loading state
             const btn = document.getElementById("submitBtn");
@@ -64,5 +109,30 @@ document.addEventListener("DOMContentLoaded", () => {
                 btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Analyzing & Matching...</span>';
             }
         });
+
+        // Clear each warning as soon as the user fixes it.
+        form.addEventListener("change", () => {
+            const messages = [];
+
+            if (hasSkinType()) {
+                setError(typeCard, typeError, false);
+            } else if (typeError && !typeError.hidden) {
+                messages.push(MSG_TYPE);
+            }
+
+            if (hasConcern()) {
+                setError(concernCard, concernError, false);
+            } else if (concernError && !concernError.hidden) {
+                messages.push(MSG_CONCERN);
+            }
+
+            renderAlert(messages);
+        });
+    }
+
+    // After a server-side validation redirect the alert is already visible:
+    // bring it into view instead of leaving the page at the top.
+    if (alertBox && !alertBox.hidden) {
+        alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 });

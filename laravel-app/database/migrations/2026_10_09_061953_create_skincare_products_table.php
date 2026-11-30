@@ -18,7 +18,6 @@ return new class extends Migration
             $table->text('skin_type')->nullable();
             $table->text('skin_concern')->nullable();
             $table->text('active_ingredients')->nullable();
-            $table->longText('matched_ingredient_terms')->nullable();
             $table->timestamps();
         });
     }

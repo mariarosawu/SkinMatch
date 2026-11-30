@@ -448,3 +448,14 @@
         box-shadow: var(--shadow);
     }
 }
+/* ===== Kandungan Aktif ===== */
+#kandungan-aktif{ scroll-margin-top:90px; }
+.active-card p{ margin-bottom:14px; }
+.active-concern-label{ display:block; font-weight:600; opacity:.7; margin-bottom:8px; }
+.active-concerns{ display:flex; flex-wrap:wrap; gap:6px; position:relative; }
+.active-concern{
+    font-size:.8rem;
+    padding:4px 10px;
+    border-radius:999px;
+    background:#f4ede8;
+}

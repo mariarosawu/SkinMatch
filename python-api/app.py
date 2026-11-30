@@ -1,20 +1,22 @@
-from fastapi import FastAPI
+from typing import List, Union
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from recommendation import RecommendationEngine
 
 
-# ==========================================
-# Load Recommendation Engine (sekali saat startup)
-# ==========================================
+# ==========================================================
+# Initialize Recommendation Engine
+# ==========================================================
 
 engine = RecommendationEngine()
 
 
-# ==========================================
-# FastAPI
-# ==========================================
+# ==========================================================
+# FastAPI Application
+# ==========================================================
 
 app = FastAPI(
     title="SkinMatch Recommendation API",
@@ -22,74 +24,71 @@ app = FastAPI(
 )
 
 
-# ==========================================
-# CORS
-# ==========================================
+# ==========================================================
+# CORS Configuration
+# ==========================================================
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],      # saat development
+    allow_origins=["*"],  # Development only
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# ==========================================
+# ==========================================================
 # Request Model
-# ==========================================
+# ==========================================================
 
 class RecommendationRequest(BaseModel):
-
     skin_type: str
+    # A single string stays valid; a list of concerns is also accepted.
+    skin_concern: Union[str, List[str]]
+    # Optional actives the user explicitly wants.
+    active_ingredients: List[str] = []
 
-    skin_concern: str
 
-
-# ==========================================
-# Home
-# ==========================================
+# ==========================================================
+# Home Endpoint
+# ==========================================================
 
 @app.get("/")
-
 def home():
-
     return {
-
         "message": "SkinMatch API Running"
-
     }
 
 
-# ==========================================
-# Recommendation
-# ==========================================
+# ==========================================================
+# Recommendation Endpoint
+# ==========================================================
 
 @app.post("/recommend")
 def recommend(request: RecommendationRequest):
-    result = engine.recommend(
-        request.skin_type,
-        request.skin_concern
-    )
 
-    similarities = [
-        product["similarity"]
-        for product in result.values()
-        if product is not None and "similarity" in product
+    skin_type = request.skin_type.strip()
+
+    if isinstance(request.skin_concern, list):
+        skin_concern = [c.strip() for c in request.skin_concern if c.strip()]
+        has_concern = bool(skin_concern)
+    else:
+        skin_concern = request.skin_concern.strip()
+        has_concern = bool(skin_concern)
+
+    if not skin_type or not has_concern:
+        raise HTTPException(
+            status_code=422,
+            detail="skin_type and skin_concern must not be empty."
+        )
+
+    # All similarity computation happens inside the engine.
+    active_ingredients = [
+        a.strip() for a in request.active_ingredients if a and a.strip()
     ]
 
-    average_similarity = (
-        sum(similarities) / len(similarities)
-        if similarities
-        else 0
+    return engine.recommend(
+        skin_type,
+        skin_concern,
+        active_ingredients=active_ingredients
     )
-
-    result["_summary"] = {
-        "average_similarity": round(average_similarity, 4),
-        "average_match_percentage": round(
-            average_similarity * 100, 2
-        ),
-        "product_count": len(similarities)
-    }
-
-    return result
