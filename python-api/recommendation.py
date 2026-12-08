@@ -9,8 +9,9 @@ per atribut:
 Bobot token = 1 jika token dimiliki, 0 jika tidak (One-Hot Encoding).
 
 Aturan rekomendasi:
-    1. Saring produk dengan cos_v > 0 (cocok jenis kulit).
-    2. Urutkan dari cos_x + cos_z terbesar (nilai sama: urutan data tetap).
+    1. Saring produk yang mencantumkan jenis kulit pengguna (type_match > 0).
+    2. Gabungkan vektor v, x, z menjadi satu vektor, hitung satu cosine similarity,
+       lalu urutkan dari similarity terbesar (nilai sama: urutan data tetap).
     3. Ambil Top-N per kategori.
 
 Setiap request mencetak langkah-langkah proses backend ke terminal
@@ -59,6 +60,8 @@ class RecommendationEngine:
         self.df = dataframe if dataframe is not None else self.p.load_data()
         self.N = len(self.df)
         self.matrix = {f: self.build_product_matrix(f) for f in FIELDS}
+        # Vektor gabungan produk: [jenis kulit | masalah kulit | kandungan aktif]
+        self.matrix_all = np.hstack([self.matrix[f] for f in FIELDS])
         log(LINE)
         log("SkinMatch engine siap (One-Hot Encoding + Cosine Similarity)")
         log(f"  Jumlah produk          : {self.N}")
@@ -107,28 +110,83 @@ class RecommendationEngine:
         for k, v in tokens.items():
             log(f"    {k:<8}: {v}")
 
+    def columns(self):
+        """Daftar 42 kolom vektor gabungan: (no global, bagian, nama token)."""
+        cols, n = [], 0
+        for key, field in (("v", "type"), ("x", "concern"), ("z", "active")):
+            for token in self.vocab[field]:
+                n += 1
+                cols.append((n, key, token.split("_", 1)[1]))
+        return cols
+
+    @staticmethod
+    def norm_detail(vec, name):
+        """Tulis ||vec|| = sqrt(e1^2 + e2^2 + ...) langkah demi langkah."""
+        squares = " + ".join(f"{int(e)}^2" for e in vec)
+        total = int(sum(e * e for e in vec))
+        return (f"||{name}|| = sqrt({squares})\n"
+                f"        = sqrt({total}) = {np.sqrt(total):.4f}")
+
     def trace_vectors(self, user_vectors):
         log("\n" + LINE)
         log("LANGKAH 3 - ONE-HOT ENCODING VEKTOR PENGGUNA (1 = dimiliki, 0 = tidak)")
         log(LINE)
-        names = {"v": ("type", "type_"), "x": ("concern", "concern_"), "z": ("active", "active_")}
-        for key, (field, prefix) in names.items():
+        log("  Urutan kolom (dimensi) vektor DITETAPKAN SEKALI dan SAMA untuk semua")
+        log("  produk dan pengguna, mengikuti urutan daftar di query_config.py:")
+        log("    v (jenis kulit)     : urutan kunci SKIN_TYPE_SYNONYMS")
+        log("    x (masalah kulit)   : urutan kunci SKIN_CONCERN_SYNONYMS")
+        log("    z (kandungan aktif) : urutan USER_ACTIVE_OPTIONS (= pilihan di website)")
+        log("  Urutan tidak mengubah hasil cosine, asalkan kolom ke-i pada produk dan")
+        log("  pengguna mewakili atribut yang sama.")
+        names = {"v": ("type", "jenis kulit"), "x": ("concern", "masalah kulit"),
+                 "z": ("active", "kandungan aktif")}
+        for key, (field, label) in names.items():
             vec = user_vectors[key]
-            log(f"  {key} ({field}, {len(vec)} dimensi, |{key}| = {np.linalg.norm(vec):.4f})")
-            log(f"     {fmt_vec(vec, self.vocab[field], prefix)}")
+            log(f"\n  Vektor {key} ({label}, {len(vec)} dimensi):")
+            for i, (token, val) in enumerate(zip(self.vocab[field], vec), start=1):
+                mark = "  <- dipilih pengguna" if val else ""
+                log(f"    {key}[{i:>2}] {token.split('_', 1)[1]:<22} = {int(val)}{mark}")
+            log(f"    {key} = [{', '.join(str(int(e)) for e in vec)}]")
+            log("    Panjang vektor (norma) = akar dari jumlah kuadrat setiap elemen:")
+            log("    " + self.norm_detail(vec, key))
 
     def trace_example(self, row_idx, user_vectors):
-        """Contoh perhitungan cosine lengkap untuk satu produk."""
+        """Contoh perhitungan cosine paling rinci untuk satu produk."""
         row = self.df.iloc[row_idx]
-        log(f"\n  Contoh perhitungan untuk produk: {row['Product_Name']} ({row['Product_Category']})")
-        names = {"v": ("type", "type_"), "x": ("concern", "concern_"), "z": ("active", "active_")}
-        for key, (field, prefix) in names.items():
-            a = self.matrix[field][row_idx]
-            b = user_vectors[key]
-            dot, na, nb = float(a @ b), float(np.linalg.norm(a)), float(np.linalg.norm(b))
-            cos = dot / (na * nb) if na * nb > 0 else 0.0
-            log(f"    Produk {key}: {fmt_vec(a, self.vocab[field], prefix)}")
-            log(f"    cos_{key} = (P.U) / (|P| x |U|) = {dot:.0f} / ({na:.4f} x {nb:.4f}) = {cos:.4f}")
+        a = self.matrix_all[row_idx]
+        b = np.concatenate([user_vectors["v"], user_vectors["x"], user_vectors["z"]])
+        log(f"\n  CONTOH PERHITUNGAN RINCI - produk: {row['Product_Name']} ({row['Product_Category']})")
+        log(f"    Data produk: jenis kulit = {row['Skin_Type']}")
+        log(f"                 masalah kulit = {row['Skin_Concern']}")
+        log(f"                 kandungan aktif = {row['Active_Ingredients']}")
+        log("    A = vektor produk, B = vektor pengguna (keduanya 42 kolom, urutan sama)")
+        log(f"\n    {'No':>3} {'bagian':<6} {'atribut':<22} {'A_i':>3} {'B_i':>3} "
+            f"{'A_i x B_i':>9} {'A_i^2':>6} {'B_i^2':>6}")
+        for (n, key, name), ai, bi in zip(self.columns(), a, b):
+            log(f"    {n:>3} {key:<6} {name:<22} {int(ai):>3} {int(bi):>3} "
+                f"{int(ai * bi):>9} {int(ai * ai):>6} {int(bi * bi):>6}")
+        dot, sa, sb = int(a @ b), int(a @ a), int(b @ b)
+        log(f"    {'':>3} {'':<6} {'JUMLAH':<22} {'':>3} {'':>3} {dot:>9} {sa:>6} {sb:>6}")
+
+        cols = self.columns()
+        both = [cols[i][2] for i in range(len(a)) if a[i] and b[i]]
+        log("\n    Langkah 1 - Dot product A.B = A_1xB_1 + A_2xB_2 + ... + A_42xB_42")
+        log(f"      Kolom yang bernilai 1 di A DAN di B: {', '.join(both) if both else '(tidak ada)'}")
+        log(f"      A.B = {' + '.join('1x1' for _ in both) or '0'}  (kolom lain 1x0, 0x1, 0x0 = 0)")
+        log(f"          = {dot}")
+        log("\n    Langkah 2 - Panjang vektor produk ||A|| = sqrt(A_1^2 + ... + A_42^2)")
+        log(f"      Jumlah kolom bernilai 1 di A = {sa} (karena 1^2 = 1 dan 0^2 = 0)")
+        log(f"      ||A|| = sqrt({' + '.join('1^2' for _ in range(sa)) or '0'}) = sqrt({sa}) = {np.sqrt(sa):.4f}")
+        log("\n    Langkah 3 - Panjang vektor pengguna ||B|| = sqrt(B_1^2 + ... + B_42^2)")
+        log(f"      Jumlah kolom bernilai 1 di B = {sb}")
+        log(f"      ||B|| = sqrt({' + '.join('1^2' for _ in range(sb)) or '0'}) = sqrt({sb}) = {np.sqrt(sb):.4f}")
+        na, nb = float(np.sqrt(sa)), float(np.sqrt(sb))
+        cos = dot / (na * nb) if na * nb > 0 else 0.0
+        log("\n    Langkah 4 - Cosine similarity")
+        log("      cos(A,B) = A.B / (||A|| x ||B||)")
+        log(f"               = {dot} / ({na:.4f} x {nb:.4f})")
+        log(f"               = {dot} / {na * nb:.4f}")
+        log(f"               = {cos:.4f}")
 
     def trace_all_products(self, scored):
         """Similarity input pengguna terhadap SELURUH produk (tanpa dipotong)."""
@@ -138,13 +196,13 @@ class RecommendationEngine:
         log(f"\n  Hasil cosine similarity input pengguna terhadap SEMUA {self.N} produk:")
         for category in CATEGORIES:
             rows = scored[scored["Product_Category"].str.lower() == category.lower()]
-            rows = rows.sort_values(by="rank_score", ascending=False, kind="mergesort")
+            rows = rows.sort_values(by="similarity", ascending=False, kind="mergesort")
             log(f"\n  [{category}] {len(rows)} produk (urut dari skor terbesar)")
-            log(f"    {'No':>4}  {'Produk':<{width}}  {'cos_v':>6} {'cos_x':>6} {'cos_z':>6} {'skor':>6}  status")
+            log(f"    {'No':>4}  {'Produk':<{width}}  {'similarity':>10}  status")
             for i, (_, r) in enumerate(rows.iterrows(), start=1):
-                status = "lolos" if r["cos_v"] > 0 else "tidak lolos (jenis kulit tidak cocok)"
+                status = "lolos" if r["type_match"] > 0 else "tidak lolos (jenis kulit tidak cocok)"
                 log(f"    {i:>4}  {str(r['Product_Name']):<{width}}  "
-                    f"{r['cos_v']:>6.4f} {r['cos_x']:>6.4f} {r['cos_z']:>6.4f} {r['rank_score']:>6.4f}  {status}")
+                    f"{r['similarity']:>10.4f}  {status}")
 
     # ---------- rekomendasi ----------
     def recommend(self, skin_type, skin_concern, active_ingredients=None):
@@ -159,41 +217,63 @@ class RecommendationEngine:
         }
         self.trace_vectors(user_vectors)
 
+        # Vektor gabungan pengguna: [v | x | z]
+        user_vector = np.concatenate([user_vectors["v"], user_vectors["x"], user_vectors["z"]])
+
         scored = self.df.copy()
-        scored["cos_v"] = self.cosine(self.matrix["type"], user_vectors["v"])
-        scored["cos_x"] = self.cosine(self.matrix["concern"], user_vectors["x"])
-        scored["cos_z"] = self.cosine(self.matrix["active"], user_vectors["z"])
-        scored["rank_score"] = scored["cos_x"] + scored["cos_z"]
+        scored["type_match"] = self.matrix["type"] @ user_vectors["v"]
+        scored["similarity"] = self.cosine(self.matrix_all, user_vector)
 
         log("\n" + LINE)
-        log(f"LANGKAH 4 - COSINE SIMILARITY ({self.N} produk x 3 atribut)")
+        log(f"LANGKAH 4 - COSINE SIMILARITY ({self.N} produk, vektor gabungan {self.matrix_all.shape[1]} kolom)")
         log(LINE)
-        log("  cos(P,U)   = sum(P_i x U_i) / (sqrt(sum P_i^2) x sqrt(sum U_i^2))")
-        log("  rank_score = cos_x (masalah kulit) + cos_z (kandungan aktif)")
-        eligible = scored[scored["cos_v"] > 0]
-        best = int((eligible if len(eligible) else scored)["rank_score"].idxmax())
+        total = self.matrix_all.shape[1]
+        log("  Rumus: cos(A,B) = A.B / (||A|| x ||B||)")
+        log("    A.B   = jumlah (A_i x B_i)       -> dot product")
+        log("    ||A|| = sqrt(jumlah A_i^2)        -> panjang vektor produk")
+        log("    ||B|| = sqrt(jumlah B_i^2)        -> panjang vektor pengguna")
+        log("\n  Vektor gabungan: v, x, z DISAMBUNG menjadi satu vektor panjang")
+        log(f"    B = [ v ({len(user_vectors['v'])} kolom) | x ({len(user_vectors['x'])} kolom)"
+            f" | z ({len(user_vectors['z'])} kolom) ] = {total} kolom")
+        log("    Hal yang sama dilakukan untuk setiap produk (vektor A).")
+        log("    Jadi per produk cukup SATU nilai cosine (bukan 3 nilai terpisah),")
+        log("    dan nilai itu yang dipakai untuk mengurutkan rekomendasi.")
+        log(f"    B = [{', '.join(str(int(e)) for e in user_vector)}]")
+        eligible = scored[scored["type_match"] > 0]
+        best = int((eligible if len(eligible) else scored)["similarity"].idxmax())
         self.trace_example(best, user_vectors)
         self.trace_all_products(scored)
 
         log("\n" + LINE)
-        log(f"LANGKAH 5 - FILTER cos_v > 0, URUTKAN rank_score, AMBIL TOP-{self.top_n} PER KATEGORI")
+        log(f"LANGKAH 5 - FILTER JENIS KULIT, URUTKAN similarity, AMBIL TOP-{self.top_n} PER KATEGORI")
         log(LINE)
+        log("  Kenapa ada filter jenis kulit?")
+        log("    Jenis kulit adalah SYARAT WAJIB, bukan sekadar penambah skor.")
+        log("    Pada vektor gabungan, jenis kulit hanya menyumbang sebagian kecil skor,")
+        log("    sehingga produk yang TIDAK cocok jenis kulitnya tetap bisa mendapat skor")
+        log("    tinggi hanya karena masalah kulit / kandungannya cocok. Contoh: produk")
+        log("    khusus kulit kering bisa ikut terekomendasi untuk kulit berminyak.")
+        log("    Maka produk wajib mencantumkan jenis kulit pengguna terlebih dahulu:")
+        log("      type_match = A_v . B_v  (dot product bagian jenis kulit saja)")
+        log("      type_match > 0  -> lolos, type_match = 0 -> tidak lolos")
+        log("    Similarity tetap dihitung untuk SEMUA produk (lihat tabel langkah 4);")
+        log("    filter hanya menentukan produk mana yang boleh masuk Top-N.")
 
         width = max(20, int(scored["Product_Name"].astype(str).str.len().max()))
         result = {}
         for category in CATEGORIES:
             in_cat = scored[scored["Product_Category"].str.lower() == category.lower()]
-            candidates = in_cat[in_cat["cos_v"] > 0].sort_values(
-                by="rank_score", ascending=False, kind="mergesort"
+            candidates = in_cat[in_cat["type_match"] > 0].sort_values(
+                by="similarity", ascending=False, kind="mergesort"
             )
             top = candidates.head(self.top_n)
             log(f"\n  [{category}] {len(in_cat)} produk -> {len(candidates)} lolos filter jenis kulit")
-            log(f"    {'#':>2}  {'Produk':<{width}} {'cos_v':>6} {'cos_x':>6} {'cos_z':>6} {'skor':>6}")
+            log(f"    {'#':>2}  {'Produk':<{width}} {'similarity':>10}")
             for rank, (_, r) in enumerate(top.iterrows(), start=1):
                 log(f"    {rank:>2}  {str(r['Product_Name']):<{width}} "
-                    f"{r['cos_v']:>6.4f} {r['cos_x']:>6.4f} {r['cos_z']:>6.4f} {r['rank_score']:>6.4f}")
+                    f"{r['similarity']:>10.4f}")
             result[category.lower()] = [
-                self.format_product(row, rank, bool(tokens["active"]))
+                self.format_product(row, rank)
                 for rank, (_, row) in enumerate(top.iterrows(), start=1)
             ]
 
@@ -209,13 +289,7 @@ class RecommendationEngine:
         return result
 
     @staticmethod
-    def format_product(row, rank, active_selected):
-        similarity = {
-            "skin_type": round(float(row["cos_v"]), 4),
-            "skin_concern": round(float(row["cos_x"]), 4),
-        }
-        if active_selected:
-            similarity["active_ingredients"] = round(float(row["cos_z"]), 4)
+    def format_product(row, rank):
         return {
             "rank": rank,
             "id": int(row["Id"]) if "Id" in row else None,
@@ -224,5 +298,5 @@ class RecommendationEngine:
             "skin_type": row["Skin_Type"],
             "skin_concern": row["Skin_Concern"],
             "active_ingredients": row["Active_Ingredients"],
-            "similarity": similarity,
+            "similarity": round(float(row["similarity"]), 4),
         }

@@ -47,7 +47,7 @@ SKIN_TYPE_SYNONYMS = {
 }
 
 # Produk bertuliskan "all skin types" dianggap cocok untuk tipe-tipe ini.
-ALL_SKIN_TYPES = ["normal", "oily", "dry", "combination", "sensitive"]
+ALL_SKIN_TYPES = ["normal", "oily", "dry", "combination", "acne-prone", "sensitive"]
 
 
 # ============================================================

@@ -106,11 +106,11 @@ class RecommendationController extends Controller
         } catch (ConnectionException $e) {
             Log::error('SkinMatch AI connection failed.', ['message' => $e->getMessage()]);
 
-            return back()->withInput()->withErrors(['api' => 'Layanan rekomendasi tidak dapat dihubungi.']);
+            return back()->withInput()->withErrors(['api' => 'The recommendation service is unavailable. Please try again later.']);
         } catch (\Exception $e) {
             Log::error('SkinMatch recommendation error.', ['message' => $e->getMessage()]);
 
-            return back()->withInput()->withErrors(['api' => 'Terjadi kesalahan saat memproses rekomendasi.']);
+            return back()->withInput()->withErrors(['api' => 'Something went wrong while processing your recommendation.']);
         }
 
         if (! $response->successful()) {
@@ -119,7 +119,7 @@ class RecommendationController extends Controller
                 'response' => $response->body(),
             ]);
 
-            return back()->withInput()->withErrors(['api' => 'Rekomendasi gagal diproses.']);
+            return back()->withInput()->withErrors(['api' => 'Your recommendation could not be processed.']);
         }
 
         $data = $response->json() ?? [];
@@ -127,7 +127,7 @@ class RecommendationController extends Controller
         unset($data['_summary']);
 
         if (empty($data['facewash']) && empty($data['moisturizer']) && empty($data['sunscreen'])) {
-            return back()->withInput()->withErrors(['api' => 'Tidak ada produk yang cocok.']);
+            return back()->withInput()->withErrors(['api' => 'No matching products were found.']);
         }
 
         return view('result', [

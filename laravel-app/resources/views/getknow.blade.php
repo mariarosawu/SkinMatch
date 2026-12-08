@@ -295,11 +295,11 @@
 
         {{-- ACTIVE INGREDIENTS (linked from the recommendation form) --}}
         <section class="info-section" id="kandungan-aktif">
-            <h2 class="section-title">Kandungan Aktif</h2>
+            <h2 class="section-title">Active Ingredients</h2>
 
             <p class="section-description">
-                Kandungan aktif berikut dapat dipilih pada halaman rekomendasi.
-                Setiap kandungan dipetakan ke masalah kulit yang dapat dibantunya.
+                You can choose from these active ingredients on the recommendation page.
+                Each one is matched to the skin concerns it may help with.
             </p>
 
             <div class="info-grid">
@@ -308,7 +308,7 @@
                         <h3>{{ $active['label'] }}</h3>
                         <p>{{ $active['function'] }}</p>
 
-                        <small class="active-concern-label">Membantu masalah kulit:</small>
+                        <small class="active-concern-label">Helps with:</small>
                         <div class="active-concerns">
                             @foreach ($active['concerns'] as $concern)
                                 <span class="active-concern">{{ ucwords($concern) }}</span>

@@ -256,10 +256,10 @@
                 @endphp
 
                 <div class="form-group">
-                    <label class="form-label">Kandungan aktif yang diinginkan </label>
+                    <label class="form-label">Preferred Active Ingredients</label>
                     <p class="form-help">
-                        Belum tahu fungsinya?
-                        <a href="{{ route('getknow') }}#kandungan-aktif" target="_blank">Lihat penjelasan kandungan aktif</a>.
+                        Not sure what they do?
+                        <a href="{{ route('getknow') }}#kandungan-aktif" target="_blank">Learn about active ingredients</a>.
                     </p>
                     <div class="checkbox-grid">
                         @foreach ($activeOptions as $value => $label)

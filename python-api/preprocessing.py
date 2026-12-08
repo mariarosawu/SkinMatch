@@ -50,10 +50,8 @@ def split_values(text):
     parts = [normalize_phrase(p) for p in SEPARATOR.split(str(text))]
     return [p for p in parts if p]
 
-
 def slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text).strip("_")
-
 
 def as_list(value):
     return [value] if isinstance(value, str) else list(value or [])

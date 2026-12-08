@@ -119,14 +119,9 @@
 
         </div>
 
-        {{-- PRODUCTS: Top-N per category, similarity shown per attribute (no average) --}}
+        {{-- PRODUCTS: Top-N per category, satu nilai similarity vektor gabungan per produk --}}
         @php
             $labels = ['facewash' => 'Facewash', 'moisturizer' => 'Moisturizer', 'sunscreen' => 'Sunscreen'];
-            $simLabels = [
-                'skin_type' => 'Kecocokan jenis kulit',
-                'skin_concern' => 'Kecocokan masalah kulit',
-                'active_ingredients' => 'Kecocokan kandungan aktif',
-            ];
             $summary = $summary ?? [];
         @endphp
 
@@ -141,30 +136,28 @@
                             style="--product-border: {{ $skinTypeBorder }}; border-color: {{ $skinTypeBorder }};">
                             <span class="rank">#{{ $product['rank'] ?? $loop->iteration }}</span>
                             <h3>{{ $product['product_name'] ?? 'Unnamed Product' }}</h3>
-                            <p><strong>Kandungan aktif:</strong> {{ $product['active_ingredients'] ?: '-' }}</p>
-                            <p><strong>Jenis kulit:</strong> {{ $product['skin_type'] ?? '-' }}</p>
-                            <p><strong>Masalah kulit:</strong> {{ $product['skin_concern'] ?? '-' }}</p>
+                            <p><strong>Active ingredients:</strong> {{ $product['active_ingredients'] ?: '-' }}</p>
+                            <p><strong>Skin type:</strong> {{ $product['skin_type'] ?? '-' }}</p>
+                            <p><strong>Skin concerns:</strong> {{ $product['skin_concern'] ?? '-' }}</p>
 
                             <ul class="similarity-list">
-                                @foreach ((array) ($product['similarity'] ?? []) as $attr => $value)
-                                    @php $pct = max(0, min(100, (float) $value * 100)); @endphp
-                                    <li>
-                                        <span>{{ $simLabels[$attr] ?? $attr }}</span>
-                                        <span class="bar"><span style="width: {{ $pct }}%"></span></span>
-                                        <span>{{ number_format($pct, 1) }}%</span>
-                                    </li>
-                                @endforeach
+                                @php $pct = max(0, min(100, (float) ($product['similarity'] ?? 0) * 100)); @endphp
+                                <li>
+                                    <span>Similarity</span>
+                                    <span class="bar"><span style="width: {{ $pct }}%"></span></span>
+                                    <span>{{ number_format($pct, 1) }}%</span>
+                                </li>
                             </ul>
                         </article>
                     @empty
-                        <p>Tidak ada produk {{ strtolower($title) }} yang cocok dengan jenis kulit Anda.</p>
+                        <p>No {{ strtolower($title) }} products match your skin type.</p>
                     @endforelse
                 </div>
             </section>
         @endforeach
 
         @if (empty($summary['active_selected']))
-            <p class="note">Anda tidak memilih kandungan aktif, sehingga urutan rekomendasi ditentukan oleh kecocokan masalah kulit.</p>
+            <p class="note">You didn't choose any active ingredients, so products are ranked by how well they match your skin type and skin concerns.</p>
         @endif
 
         {{-- ACTION --}}
